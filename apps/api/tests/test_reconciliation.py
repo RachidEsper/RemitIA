@@ -22,7 +22,6 @@ def make_service(tmp_path: Path) -> ReceptionService:
         qvac_provider="fake",
         demo_mode=True,
         strict_local_ai=False,
-        qvac_timeout_seconds=1,
     )
     return ReceptionService(settings, Database(settings.db_path), FakeQvacAdapter())
 

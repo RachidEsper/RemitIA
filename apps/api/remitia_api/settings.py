@@ -21,7 +21,6 @@ class Settings:
     qvac_provider: str
     demo_mode: bool
     strict_local_ai: bool
-    qvac_timeout_seconds: float
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -34,6 +33,4 @@ class Settings:
             qvac_provider=os.getenv("REMITIA_QVAC_PROVIDER", "fake").strip().lower(),
             demo_mode=_boolean("REMITIA_DEMO_MODE", True),
             strict_local_ai=_boolean("REMITIA_STRICT_LOCAL_AI", False),
-            qvac_timeout_seconds=float(os.getenv("REMITIA_QVAC_TIMEOUT_SECONDS", "60")),
         )
-

@@ -16,7 +16,7 @@ Entorno de verificación: Python 3.12.13 provisto por el runtime local de Codex.
 apps/api/.venv/bin/pytest apps/api/tests -q
 ```
 
-Resultado: `6 passed`.
+Resultado actual: `7 passed`.
 
 ```bash
 apps/api/.venv/bin/python -m compileall -q apps/api/remitia_api apps/api/tests scripts/smoke-e2e.py
@@ -55,7 +55,7 @@ Resultado: el proceso aborta con `RuntimeError`, como exige el contrato.
 - `REMITIA_DEMO_MODE`
 - `REMITIA_STRICT_LOCAL_AI`
 - `REMITIA_QVAC_PROVIDER` (selector interno `fake` o `http`; strict rechaza `fake`)
-- `REMITIA_QVAC_TIMEOUT_SECONDS`
+- timeouts internos fijados por el PRD: extracción 60 s; matching, claim y health 20 s
 - variables QVAC contractuales incluidas en `.env.example`, consumidas por el componente de Nahuel
 
 ## Limitaciones y dependencias

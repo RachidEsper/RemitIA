@@ -3,13 +3,19 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 
 from remitia_api.db import Database
 from remitia_api.errors import ApiError
 from remitia_api.models import AssignRequest
-from remitia_api.qvac import FakeQvacAdapter
+from remitia_api.qvac import (
+    EXTRACTION_TIMEOUT_SECONDS,
+    TEXT_TIMEOUT_SECONDS,
+    FakeQvacAdapter,
+    HttpQvacAdapter,
+)
 from remitia_api.service import ReceptionService
 from remitia_api.settings import Settings
 
@@ -25,7 +31,6 @@ def settings(tmp_path: Path) -> Settings:
         qvac_provider="fake",
         demo_mode=True,
         strict_local_ai=False,
-        qvac_timeout_seconds=1,
     )
 
 
@@ -68,3 +73,18 @@ def test_human_product_creation_is_unique(tmp_path: Path) -> None:
         service.assign(second_view.id, second_unmatched.line_id, AssignRequest(new_product={"sku": "KIT-NUEVO", "name": "Duplicado"}))
     assert error.value.code == "SKU_ALREADY_EXISTS"
 
+
+def test_qvac_operations_use_contractual_timeouts(tmp_path: Path) -> None:
+    adapter = HttpQvacAdapter("http://127.0.0.1:8787")
+    adapter._request = AsyncMock(return_value={})
+    document = tmp_path / "remito.png"
+    document.write_bytes(PNG)
+
+    asyncio.run(adapter.extract(document, "image/png", "trace-extract"))
+    assert adapter._request.await_args.kwargs["timeout_seconds"] == EXTRACTION_TIMEOUT_SECONDS
+
+    asyncio.run(adapter.match([], "trace-match"))
+    assert adapter._request.await_args.kwargs["timeout_seconds"] == TEXT_TIMEOUT_SECONDS
+
+    asyncio.run(adapter.draft_claim({}, "trace-claim"))
+    assert adapter._request.await_args.kwargs["timeout_seconds"] == TEXT_TIMEOUT_SECONDS

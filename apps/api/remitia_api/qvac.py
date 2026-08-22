@@ -7,6 +7,9 @@ import httpx
 
 from .errors import ApiError
 
+EXTRACTION_TIMEOUT_SECONDS = 60.0
+TEXT_TIMEOUT_SECONDS = 20.0
+
 
 class QvacAdapter(Protocol):
     is_fake: bool
@@ -20,13 +23,19 @@ class QvacAdapter(Protocol):
 class HttpQvacAdapter:
     is_fake = False
 
-    def __init__(self, base_url: str, timeout_seconds: float) -> None:
+    def __init__(self, base_url: str) -> None:
         self.base_url = base_url
-        self.timeout_seconds = timeout_seconds
 
-    async def _request(self, method: str, path: str, trace_id: str, **kwargs: Any) -> dict[str, Any]:
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        trace_id: str,
+        timeout_seconds: float,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         try:
-            async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout_seconds) as client:
+            async with httpx.AsyncClient(base_url=self.base_url, timeout=timeout_seconds) as client:
                 response = await client.request(method, path, headers={"X-Trace-Id": trace_id}, **kwargs)
                 response.raise_for_status()
                 return response.json()
@@ -42,20 +51,29 @@ class HttpQvacAdapter:
             ) from exc
 
     async def health(self) -> dict[str, Any]:
-        return await self._request("GET", "/internal/v1/health", "health")
+        return await self._request(
+            "GET", "/internal/v1/health", "health", timeout_seconds=TEXT_TIMEOUT_SECONDS,
+        )
 
     async def extract(self, document_path: Path, mime_type: str, trace_id: str) -> dict[str, Any]:
         with document_path.open("rb") as document:
             return await self._request(
                 "POST", "/internal/v1/remits/extract", trace_id,
+                timeout_seconds=EXTRACTION_TIMEOUT_SECONDS,
                 files={"document": (document_path.name, document, mime_type)},
             )
 
     async def match(self, lines: list[dict[str, Any]], trace_id: str) -> dict[str, Any]:
-        return await self._request("POST", "/internal/v1/catalog/match", trace_id, json={"lines": lines})
+        return await self._request(
+            "POST", "/internal/v1/catalog/match", trace_id,
+            timeout_seconds=TEXT_TIMEOUT_SECONDS, json={"lines": lines},
+        )
 
     async def draft_claim(self, snapshot: dict[str, Any], trace_id: str) -> dict[str, Any]:
-        return await self._request("POST", "/internal/v1/claims/draft", trace_id, json=snapshot)
+        return await self._request(
+            "POST", "/internal/v1/claims/draft", trace_id,
+            timeout_seconds=TEXT_TIMEOUT_SECONDS, json=snapshot,
+        )
 
 
 class FakeQvacAdapter:
@@ -116,10 +134,9 @@ class FakeQvacAdapter:
         }
 
 
-def build_qvac_adapter(provider: str, base_url: str, timeout_seconds: float) -> QvacAdapter:
+def build_qvac_adapter(provider: str, base_url: str) -> QvacAdapter:
     if provider == "fake":
         return FakeQvacAdapter()
     if provider == "http":
-        return HttpQvacAdapter(base_url, timeout_seconds)
+        return HttpQvacAdapter(base_url)
     raise RuntimeError(f"Unsupported REMITIA_QVAC_PROVIDER: {provider}")
-

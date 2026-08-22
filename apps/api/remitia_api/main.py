@@ -40,7 +40,7 @@ def _mime_from_content(content: bytes) -> str | None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    qvac = build_qvac_adapter(settings.qvac_provider, settings.qvac_base_url, settings.qvac_timeout_seconds)
+    qvac = build_qvac_adapter(settings.qvac_provider, settings.qvac_base_url)
     if settings.strict_local_ai and qvac.is_fake:
         raise RuntimeError("REMITIA_STRICT_LOCAL_AI=true rejects REMITIA_QVAC_PROVIDER=fake")
     db = Database(settings.db_path)
