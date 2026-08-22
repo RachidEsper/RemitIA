@@ -510,7 +510,7 @@ Respuesta `200`: `ReceptionView`.
 
 `client_event_id` vuelve el escaneo idempotente. `quantity` es entero positivo. El backend resuelve barcode → SKU, incrementa y recalcula diferencias. Un SKU que no está en el remito va a `unexpected_items`.
 
-Entrada física: **lector USB keyboard-wedge (el de Accesaniga)** sobre un input de texto; teclado manual como fallback. Se imprime una hoja con los barcodes del catálogo de demo.
+Entrada física: **cámara del celular (Android + Chrome, Code 128)** sobre la página; teclado manual como fallback. Se imprime una hoja con los barcodes del catálogo de demo.
 
 Respuesta `200`: `ReceptionView`.
 
@@ -1210,7 +1210,7 @@ No se elimina:
 | Mock llega a la demo | resultados perfectos | modo estricto + smoke inference en health |
 | Wi-Fi falla en vivo | celular no conecta | demo completa en la misma notebook |
 | Reclamo agrega hechos | número/SKU extraño | snapshot, tabla en código, validador, fallback |
-| Hardware de escaneo ausente | no se ve real | lector USB keyboard-wedge de Accesaniga + hoja de barcodes impresa |
+| Cámara del celular no disponible | no se puede escanear en la demo | Android + Chrome con cámara y Code 128; teclado manual como fallback |
 
 ---
 

@@ -39,6 +39,25 @@ Resultado final:
 
 El smoke recorrió crear, procesar, responder, asignar, escanear, finalizar, reclamar, cerrar y resetear dos veces.
 
+### Bind LAN de FastAPI
+
+Default seguro:
+
+```bash
+env -u REMITIA_HOST ./scripts/api-dev.sh
+```
+
+Resultado: Uvicorn informó `http://127.0.0.1:8000`; `GET /api/v1/health` respondió `200 ready`.
+
+Modo demo LAN:
+
+```bash
+REMITIA_HOST=0.0.0.0 ./scripts/api-dev.sh
+curl --fail --silent http://192.168.100.56:8000/api/v1/health
+```
+
+Resultado: Uvicorn informó `http://0.0.0.0:8000` y el health respondió `200 ready` mediante la IP no-loopback de la notebook. `ss -ltn` mostró `0.0.0.0:8000` y ninguna escucha en el puerto `8787`. La regla de Windows Firewall quedó documentada pero no se ejecutó en este entorno Linux.
+
 Verificación negativa de modo estricto:
 
 ```bash
@@ -55,6 +74,7 @@ Resultado: el proceso aborta con `RuntimeError`, como exige el contrato.
 - `REMITIA_DEMO_MODE`
 - `REMITIA_STRICT_LOCAL_AI`
 - `REMITIA_QVAC_PROVIDER` (selector interno `fake` o `http`; strict rechaza `fake`)
+- `REMITIA_HOST` (`127.0.0.1` por defecto; `0.0.0.0` habilita el acceso LAN solo a FastAPI)
 - timeouts internos fijados por el PRD: extracción 60 s; matching, claim y health 20 s
 - variables QVAC contractuales incluidas en `.env.example`, consumidas por el componente de Nahuel
 

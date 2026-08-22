@@ -46,11 +46,35 @@ QVAC debe escuchar exclusivamente en `127.0.0.1:8787` y anunciar `ready` solo de
 REMITIA_STRICT_LOCAL_AI=true REMITIA_QVAC_PROVIDER=http ./scripts/api-dev.sh
 ```
 
-La API sirve en `0.0.0.0:8000`; el servicio QVAC nunca se expone a la LAN. Si existe `apps/web/build`, FastAPI lo sirve como contenido estático. No hay CORS.
+La API sirve en `127.0.0.1:8000` por defecto. El servicio QVAC también permanece en loopback y nunca se expone a la LAN. Si existe `apps/web/build`, FastAPI lo sirve como contenido estático. No hay CORS.
+
+### Habilitar la demo desde un celular en la LAN
+
+El celular y la notebook deben estar en la misma red WiFi. Para exponer únicamente FastAPI en el puerto 8000:
+
+```bash
+REMITIA_HOST=0.0.0.0 REMITIA_STRICT_LOCAL_AI=true REMITIA_QVAC_PROVIDER=http ./scripts/api-dev.sh
+```
+
+El celular abre `http://<IP-notebook>:8000`. La SPA y `/api/v1/...` comparten origen, por lo que no se configura CORS. `QVAC_BASE_URL` sigue apuntando a `http://127.0.0.1:8787` y QVAC no queda accesible desde la red.
+
+En Windows, ejecutar PowerShell como administrador y abrir el puerto solamente para el perfil de red privada:
+
+```powershell
+New-NetFirewallRule -DisplayName "RemitIA Demo API" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8000 -Profile Private
+```
+
+Después de la demo, eliminar la regla:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "RemitIA Demo API"
+```
 
 ## Variables
 
 Copiar `.env.example` únicamente como referencia. Las rutas por defecto guardan base y uploads en `runtime/`, fuera de Git. `REMITIA_STRICT_LOCAL_AI=true` aborta el arranque si el proveedor configurado es fake.
+
+`REMITIA_HOST` controla exclusivamente el bind público de FastAPI: `127.0.0.1` por defecto y `0.0.0.0` para la demo LAN. No modifica el bind interno de QVAC.
 
 ## Verificación
 
