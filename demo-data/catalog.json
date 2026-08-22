@@ -1,0 +1,23 @@
+{
+  "catalog_id": "demo-main",
+  "products": [
+    {"sku":"PEI-BIL-MC-CR","barcode":"7790000000012","name":"Monocomando mesada Bilbao cromado","unit":"unidad","aliases":["Monoc. mesada Bilbao CR","Bilbao cromada"],"attributes":{"family":"Bilbao","finish":"cromado"}},
+    {"sku":"PEI-BIL-MC-NE","barcode":"7790000000013","name":"Monocomando mesada Bilbao negro","unit":"unidad","aliases":["Monoc. mesada Bilbao NG","Bilbao negra"],"attributes":{"family":"Bilbao","finish":"negro"}},
+    {"sku":"GRI-AND-DU-CR","barcode":"7790000000014","name":"Grifería ducha Andes cromada","unit":"unidad","aliases":["Grif ducha Andes CR"],"attributes":{"family":"Andes","finish":"cromado"}},
+    {"sku":"GRI-AND-DU-NE","barcode":"7790000000015","name":"Grifería ducha Andes negra","unit":"unidad","aliases":["Grif ducha Andes NG"],"attributes":{"family":"Andes","finish":"negro"}},
+    {"sku":"VAL-ESF-012","barcode":"7790000000016","name":"Válvula esférica media pulgada","unit":"unidad","aliases":["Valv esf 1/2","Llave esfera 1/2"],"attributes":{"diameter":"1/2"}},
+    {"sku":"VAL-ESF-034","barcode":"7790000000017","name":"Válvula esférica tres cuartos","unit":"unidad","aliases":["Valv esf 3/4","Llave esfera 3/4"],"attributes":{"diameter":"3/4"}},
+    {"sku":"CAÑ-PVC-040","barcode":"7790000000018","name":"Caño PVC 40 mm x 4 m","unit":"unidad","aliases":["Tubo PVC 40","Caño 40 x4"],"attributes":{"diameter":"40mm","length":"4m"}},
+    {"sku":"CAÑ-PVC-050","barcode":"7790000000019","name":"Caño PVC 50 mm x 4 m","unit":"unidad","aliases":["Tubo PVC 50","Caño 50 x4"],"attributes":{"diameter":"50mm","length":"4m"}},
+    {"sku":"CODO-PVC-040","barcode":"7790000000020","name":"Codo PVC 40 mm 90 grados","unit":"unidad","aliases":["Codo 40 90"],"attributes":{"diameter":"40mm","angle":"90"}},
+    {"sku":"CODO-PVC-050","barcode":"7790000000021","name":"Codo PVC 50 mm 90 grados","unit":"unidad","aliases":["Codo 50 90"],"attributes":{"diameter":"50mm","angle":"90"}},
+    {"sku":"SIF-LAV-UNI","barcode":"7790000000022","name":"Sifón universal para lavatorio","unit":"unidad","aliases":["Sifon lav universal"],"attributes":{"use":"lavatorio"}},
+    {"sku":"FLEX-AC-040","barcode":"7790000000023","name":"Flexible acero inoxidable 40 cm","unit":"unidad","aliases":["Flex inox 40"],"attributes":{"length":"40cm"}},
+    {"sku":"FLEX-AC-060","barcode":"7790000000024","name":"Flexible acero inoxidable 60 cm","unit":"unidad","aliases":["Flex inox 60"],"attributes":{"length":"60cm"}},
+    {"sku":"SELL-ROS-050","barcode":"7790000000025","name":"Sellador de roscas 50 ml","unit":"unidad","aliases":["Sella rosca 50"],"attributes":{"volume":"50ml"}},
+    {"sku":"CINT-TEF-012","barcode":"7790000000026","name":"Cinta teflón media pulgada","unit":"unidad","aliases":["Teflon 1/2"],"attributes":{"width":"1/2"}},
+    {"sku":"BOM-PRES-100","barcode":"7790000000027","name":"Bomba presurizadora 100 W","unit":"unidad","aliases":["Bomba pres 100"],"attributes":{"power":"100W"}},
+    {"sku":"REJ-AC-010","barcode":"7790000000028","name":"Rejilla acero inoxidable 10 cm","unit":"unidad","aliases":["Rej inox 10"],"attributes":{"size":"10cm"}},
+    {"sku":"CAN-LAV-BL","barcode":"7790000000029","name":"Canilla lavatorio blanca","unit":"unidad","aliases":["Can lav BL"],"attributes":{"color":"blanco"}}
+  ]
+}
