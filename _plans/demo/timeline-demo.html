@@ -1,317 +1,434 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<title>RemitIA — mapa de los 3 minutos</title>
-<style>
-	* { margin: 0; box-sizing: border-box; }
-	body {
-		background: #060d1a; color: #dbe7f5;
-		font-family: "Segoe UI", system-ui, Arial, sans-serif;
-		padding: 32px 40px 60px; max-width: 1200px; margin: 0 auto;
-	}
-	h1 { font-size: 26px; font-weight: 700; }
-	h1 b { color: #38bdf8; }
-	.note { font-size: 13px; color: #45607f; margin-top: 6px; }
-	.note b { color: #9fb3cc; }
-	.stats { display: flex; gap: 10px; margin: 16px 0 28px; flex-wrap: wrap; }
-	.stat {
-		border: 1px solid #1e3a5c; border-radius: 99px; padding: 6px 14px;
-		font-size: 13px; color: #9fb3cc;
-	}
-	.stat b { color: #dbe7f5; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Timeline de producción 3:00</title>
+  <style>
+    :root {
+      --ledger: #0b1628;
+      --ledger-soft: #13243c;
+      --paper: #e7edf1;
+      --muted: #9caebe;
+      --qvac: #2dd4e8;
+      --code: #4ddb9c;
+      --human: #ffc857;
+      --bad: #ff5a5f;
+      --context: #a9b6c3;
+      --display: "Bahnschrift SemiCondensed", "Arial Narrow", "Aptos Narrow", sans-serif;
+      --body: Aptos, "Segoe UI", Arial, sans-serif;
+      --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+    }
 
-	.acts { display: flex; gap: 3px; margin-bottom: 6px; }
-	.act {
-		font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
-		color: #9fb3cc; padding: 5px 8px; border-radius: 6px 6px 0 0;
-		background: #0c1a2e; border: 1px solid #14283f; border-bottom: 0;
-		white-space: nowrap; overflow: hidden;
-	}
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--ledger); color: var(--paper); font-family: var(--body); }
+    a { color: inherit; }
+    a:hover { color: var(--qvac); }
+    :focus-visible { outline: 3px solid var(--human); outline-offset: 3px; }
 
-	.bar { display: flex; gap: 3px; height: 58px; }
-	a.clip {
-		border-radius: 6px; padding: 6px 7px; overflow: hidden;
-		display: flex; flex-direction: column; justify-content: space-between;
-		font-size: 11px; line-height: 1.2; text-decoration: none;
-		transition: transform 0.1s;
-	}
-	a.clip:hover { transform: translateY(-3px); }
-	.clip .n { font-weight: 700; font-size: 12px; }
-	.clip .d { opacity: 0.75; }
-	.stock { background: #452c06; border: 1px solid #a8700f; color: #ffc95e; }
-	.placa { background: #2b2350; border: 1px solid #4c3f8f; color: #b9a8f5; }
-	.real  { background: #0a3154; border: 1px solid #2d84cf; color: #93d4ff; }
+    .spine {
+      position: fixed;
+      z-index: 4;
+      inset: 0 auto 0 0;
+      width: 40px;
+      background:
+        radial-gradient(circle, var(--ledger) 0 4px, transparent 5px) 50% 14px / 100% 42px repeat-y,
+        var(--paper);
+    }
 
-	.ruler { display: flex; margin-top: 6px; font-size: 11px; color: #45607f; }
-	.ruler span { flex: 1; border-left: 1px solid #14283f; padding-left: 4px; }
+    .page { width: min(1500px, calc(100% - 72px)); margin: 0 auto; padding: 48px 0 100px 40px; }
+    .masthead { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 40px; align-items: end; padding-bottom: 30px; border-bottom: 2px solid var(--qvac); }
+    .eyebrow { margin: 0; color: var(--qvac); font: 700 13px/1.2 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; }
+    h1 { max-width: 900px; margin: 10px 0 12px; font-family: var(--display); font-size: clamp(52px, 7vw, 96px); letter-spacing: -0.045em; line-height: 0.88; text-transform: uppercase; }
+    .lede { max-width: 780px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.45; }
+    .source-rule { padding: 18px; border: 1px solid #35506c; background: var(--ledger-soft); }
+    .source-rule strong { display: block; margin-bottom: 8px; color: var(--human); font: 700 13px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+    .source-rule p { margin: 0; color: var(--paper); font-size: 14px; line-height: 1.45; }
 
-	.legend { display: flex; gap: 18px; margin: 20px 0 30px; font-size: 13px; color: #9fb3cc; }
-	.dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+    .stat { padding: 16px 18px; border-top: 4px solid #61768c; background: var(--ledger-soft); }
+    .stat b { display: block; font: 700 32px/1 var(--display); font-variant-numeric: tabular-nums; }
+    .stat span { display: block; margin-top: 7px; color: var(--muted); font: 700 11px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .stat.duration { border-color: var(--qvac); }
+    .stat.plates { border-color: var(--paper); }
+    .stat.slots { border-color: var(--human); }
+    .stat.gates { border-color: var(--code); }
 
-	/* ── Playlist: de arriba a abajo = scroll del video ── */
-	details.row {
-		border: 1px solid #14283f; border-left-width: 5px; border-radius: 8px;
-		background: #0a1424; margin-bottom: 8px; scroll-margin-top: 16px;
-	}
-	details.row.stock { border-left-color: #c98a16; }
-	details.row.placa { border-left-color: #6d5bc7; }
-	details.row.real  { border-left-color: #2d84cf; }
-	details.row:target, details.row[open] { border-color: #38bdf8; }
-	summary {
-		list-style: none; cursor: pointer; padding: 12px 16px 12px 14px;
-		display: grid; grid-template-columns: 42px 150px 1fr; gap: 4px 14px; align-items: baseline;
-	}
-	summary::-webkit-details-marker { display: none; }
-	.row .num { font-size: 18px; font-weight: 700; color: #dbe7f5; grid-row: span 2; align-self: start; }
-	.row .time { font-family: Consolas, monospace; font-size: 12.5px; color: #9fb3cc; white-space: nowrap; }
-	.row .meta { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
-	.row .src { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; white-space: nowrap; }
-	.row.stock .src { color: #ffc95e; } .row.placa .src { color: #b9a8f5; } .row.real .src { color: #93d4ff; }
-	.row .scene { font-size: 12px; color: #45607f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.gauge { grid-column: 2; height: 5px; border-radius: 3px; background: #0c1a2e; overflow: hidden; align-self: center; }
-	.gauge i { display: block; height: 100%; }
-	.row.stock .gauge i { background: #c98a16; } .row.placa .gauge i { background: #6d5bc7; } .row.real .gauge i { background: #2d84cf; }
-	.row .vo {
-		grid-column: 3; font-size: 15.5px; line-height: 1.5; color: #f3f7fc;
-		border-left: 2px solid #1e3a5c; padding-left: 12px;
-	}
-	.row .vo.mute { color: #45607f; font-style: italic; }
-	.detail {
-		padding: 4px 16px 14px 70px; display: flex; gap: 10px; flex-wrap: wrap;
-		font-size: 12.5px; color: #9fb3cc;
-	}
-	.chip {
-		border: 1px solid #1e3a5c; border-radius: 5px; padding: 4px 10px;
-	}
-	.chip.rotulo { font-family: Consolas, monospace; letter-spacing: 0.06em; color: #38bdf8; }
-	.chip.file { font-family: Consolas, monospace; font-size: 12px; }
-	.chip.hoy { color: #ffc95e; font-weight: 600; }
-	.chip.man { color: #93d4ff; }
-</style>
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
+    .legend-item,
+    .type,
+    .responsibility,
+    .status-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid currentColor; font: 700 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .legend-item::before { width: 8px; height: 8px; background: currentColor; content: ""; }
+    .context { color: var(--context); }
+    .plate { color: var(--qvac); }
+    .pending { color: var(--human); }
+    .evidence { color: var(--code); }
+
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 46px 0 16px; }
+    .section-head h2 { margin: 0; font-family: var(--display); font-size: 34px; letter-spacing: -0.02em; text-transform: uppercase; }
+    .section-head p { max-width: 660px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; text-align: right; }
+
+    .slot-board { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid #2b425c; background: #0d1b2f; }
+    .slot { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 64px; padding: 11px 14px; border-right: 1px solid #2b425c; border-bottom: 1px solid #2b425c; }
+    .slot:nth-child(2n) { border-right: 0; }
+    .slot:nth-last-child(-n + 2) { border-bottom: 0; }
+    .slot input { width: 20px; height: 20px; accent-color: var(--code); cursor: pointer; }
+    .slot a { font: 700 13px/1.2 var(--mono); text-decoration: none; }
+    .slot small { display: block; margin-top: 4px; color: var(--muted); font: 12px/1.25 var(--body); }
+    .slot-state { color: var(--human); font: 700 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .slot.is-checked { background: rgba(77, 219, 156, 0.06); }
+    .slot.is-checked .slot-state { color: var(--code); }
+    .board-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .timeline { position: relative; display: grid; gap: 14px; }
+    .timeline::before { position: absolute; top: 0; bottom: 0; left: 108px; width: 2px; background: #2b425c; content: ""; }
+    .beat { position: relative; display: grid; grid-template-columns: 92px 1fr; gap: 28px; scroll-margin-top: 24px; }
+    .beat-time { position: relative; z-index: 1; align-self: start; padding: 13px 8px; border: 1px solid #3c5570; background: var(--ledger); color: var(--paper); font: 700 15px/1.15 var(--mono); text-align: center; font-variant-numeric: tabular-nums; }
+    .beat-time small { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .beat-card { border: 1px solid #2b425c; border-top: 5px solid var(--beat-color); background: #0d1b2f; }
+    .beat.context-beat { --beat-color: var(--context); }
+    .beat.plate-beat { --beat-color: var(--qvac); }
+    .beat.pending-beat { --beat-color: var(--human); }
+    .beat-head { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; padding: 18px 20px 14px; border-bottom: 1px solid #2b425c; }
+    .beat-number { margin: 0 0 5px; color: var(--muted); font: 700 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .beat-head h3 { margin: 0; font-family: var(--display); font-size: 29px; line-height: 0.98; text-transform: uppercase; }
+    .vo { margin: 0; padding: 18px 20px; border-bottom: 1px solid #2b425c; color: var(--paper); font-size: 17px; line-height: 1.48; }
+    .vo::before { display: block; margin-bottom: 7px; color: var(--qvac); font: 700 10px/1 var(--mono); letter-spacing: 0.13em; content: "VO EXACTA"; }
+    .beat-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+    .spec { min-height: 96px; padding: 14px 20px; border-right: 1px solid #2b425c; border-bottom: 1px solid #2b425c; }
+    .spec:nth-child(2n) { border-right: 0; }
+    .spec:nth-last-child(-n + 2) { border-bottom: 0; }
+    .spec dt { margin-bottom: 7px; color: var(--muted); font: 700 10px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+    .spec dd { margin: 0; color: #d4dde6; font-size: 14px; line-height: 1.4; }
+    .asset-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .asset { display: inline-flex; padding: 6px 8px; border: 1px solid currentColor; font: 700 11px/1 var(--mono); text-decoration: none; }
+    .asset.pending-link { color: var(--human); }
+    .asset.plate-link { color: var(--qvac); }
+    .asset.external { color: var(--context); cursor: default; }
+    .responsibilities { display: flex; flex-wrap: wrap; gap: 6px; }
+    .responsibility.qvac { color: var(--qvac); }
+    .responsibility.code { color: var(--code); }
+    .responsibility.human { color: var(--human); }
+    .responsibility.na { color: var(--context); }
+
+    .export-gate { margin-top: 42px; padding: 22px; border: 2px solid var(--code); background: rgba(77, 219, 156, 0.045); }
+    .export-gate h2 { margin: 0 0 10px; font-family: var(--display); font-size: 34px; text-transform: uppercase; }
+    .export-gate p { margin: 0; color: var(--paper); font-size: 15px; line-height: 1.5; }
+    .export-gate strong { color: var(--human); }
+
+    @media (max-width: 900px) {
+      .page { width: calc(100% - 48px); padding-left: 18px; }
+      .spine { width: 24px; }
+      .masthead { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .slot-board { grid-template-columns: 1fr; }
+      .slot { border-right: 0; }
+      .slot:nth-last-child(2) { border-bottom: 1px solid #2b425c; }
+      .timeline::before { left: 0; }
+      .beat { grid-template-columns: 1fr; gap: 8px; padding-left: 18px; }
+      .beat-time { justify-self: start; }
+      .beat-spec { grid-template-columns: 1fr; }
+      .spec { border-right: 0; }
+      .spec:nth-last-child(2) { border-bottom: 1px solid #2b425c; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 8px; text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
 </head>
 <body>
-	<h1>Remit<b>IA</b> — mapa de los 3 minutos</h1>
-	<p class="note">Versión de trabajo <b>en español</b>. La voz y los rótulos se traducen al inglés como último paso: el texto final en inglés vive en <b>guion-maestro.md</b>.</p>
-	<div class="stats">
-		<span class="stat">Total: <b>3:00</b> (180 s)</span>
-		<span class="stat">Demo real: <b>140 s · 78%</b></span>
-		<span class="stat">Listo HOY: <b>6 clips</b></span>
-		<span class="stat">Se filma MAÑANA: <b>10 clips</b></span>
-	</div>
+  <div class="spine" aria-hidden="true"></div>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Fuente visual del montaje · versión económica final</p>
+        <h1>RemitIA en 3:00 exactos</h1>
+        <p class="lede">Trece beats para demostrar una sola transformación: detectar el faltante mientras las cajas, el chofer y la evidencia todavía están presentes.</p>
+      </div>
+      <aside class="source-rule">
+        <strong>Regla de evidencia</strong>
+        <p>Una placa explica. Un placeholder reserva. Solo una captura real que supera su gate demuestra capacidad.</p>
+      </aside>
+    </header>
 
-	<div class="acts">
-		<div class="act" style="width:14.44%">1 · Problema</div>
-		<div class="act" style="width:8.89%">2 · Solución</div>
-		<div class="act" style="width:72.22%">3 · Demo real</div>
-		<div class="act" style="width:4.44%">4 · Cierre</div>
-	</div>
+    <section class="stats" aria-label="Estado de producción">
+      <div class="stat duration"><b>3:00</b><span>Duración exacta · 180 s</span></div>
+      <div class="stat plates"><b>5 / 5</b><span>Placas HTML preparadas</span></div>
+      <div class="stat slots"><b>10</b><span>Slots de captura real</span></div>
+      <div class="stat gates"><b id="gate-count">0 / 10</b><span>Gates anotados como aprobados</span></div>
+    </section>
 
-	<div class="bar">
-		<a class="clip stock" href="#c01" style="width:4.44%"  title="0:00–0:08 · Camión llega"><span class="n">01</span><span class="d">8s</span></a>
-		<a class="clip stock" href="#c02" style="width:4.44%"  title="0:08–0:16 · Descarga de cajas"><span class="n">02</span><span class="d">8s</span></a>
-		<a class="clip stock" href="#c03" style="width:5.56%"  title="0:16–0:26 · Conteo a mano"><span class="n">03</span><span class="d">10s</span></a>
-		<a class="clip placa" href="#c04" style="width:3.33%"  title="0:26–0:32 · Placa título"><span class="n">04</span><span class="d">6s</span></a>
-		<a class="clip real"  href="#c05" style="width:5.56%"  title="0:32–0:42 · T1 sin internet"><span class="n">05</span><span class="d">10s</span></a>
-		<a class="clip real"  href="#c06" style="width:7.78%"  title="0:42–0:56 · T2 foto al remito"><span class="n">06</span><span class="d">14s</span></a>
-		<a class="clip real"  href="#c07" style="width:5.56%"  title="0:56–1:06 · T3 procesando"><span class="n">07</span><span class="d">10s</span></a>
-		<a class="clip real"  href="#c08" style="width:5.56%"  title="1:06–1:16 · T4 foto mala"><span class="n">08</span><span class="d">10s</span></a>
-		<a class="clip real"  href="#c09" style="width:10%"    title="1:16–1:34 · T5 revisión ambigua"><span class="n">09</span><span class="d">18s</span></a>
-		<a class="clip real"  href="#c10" style="width:8.89%"  title="1:34–1:50 · T6 alta de SKU"><span class="n">10</span><span class="d">16s</span></a>
-		<a class="clip real"  href="#c11" style="width:12.22%" title="1:50–2:12 · T7 escaneo de cajas"><span class="n">11</span><span class="d">22s</span></a>
-		<a class="clip real"  href="#c12" style="width:6.67%"  title="2:12–2:24 · T8 confirmar faltante"><span class="n">12</span><span class="d">12s</span></a>
-		<a class="clip real"  href="#c13" style="width:11.11%" title="2:24–2:44 · T9 reclamo"><span class="n">13</span><span class="d">20s</span></a>
-		<a class="clip real"  href="#c14" style="width:4.44%"  title="2:44–2:52 · T10 resumen"><span class="n">14</span><span class="d">8s</span></a>
-		<a class="clip stock" href="#c15" style="width:2.78%"  title="2:52–2:57 · Camión se va"><span class="n">15</span><span class="d">5s</span></a>
-		<a class="clip placa" href="#c16" style="width:1.67%"  title="2:57–3:00 · Placa final"><span class="n">16</span><span class="d">3s</span></a>
-	</div>
+    <nav class="legend" aria-label="Tipos de fuente visual">
+      <span class="legend-item context">Contexto / b-roll</span>
+      <span class="legend-item plate">Placa explicativa</span>
+      <span class="legend-item pending">Placeholder pendiente</span>
+      <span class="legend-item evidence">Evidencia real · ninguna enlazada todavía</span>
+    </nav>
 
-	<div class="ruler">
-		<span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span><span>2:30</span>
-	</div>
+    <section aria-labelledby="slots-title">
+      <div class="section-head">
+        <h2 id="slots-title">Diez gates de captura</h2>
+        <p>El estado se guarda solo en este navegador. Marcar una casilla NO convierte el placeholder en evidencia: sirve para controlar producción.</p>
+      </div>
+      <div class="slot-board">
+        <label class="slot" data-slot-row="ready-offline"><input type="checkbox" data-slot-check="ready-offline"><span><a href="placeholder-captura.html?slot=ready-offline" target="_blank">ready-offline</a><small>QVAC listo y red externa desconectada.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="foto-remito"><input type="checkbox" data-slot-check="foto-remito"><span><a href="placeholder-captura.html?slot=foto-remito" target="_blank">foto-remito</a><small>Foto nueva del papel físico.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="ocr-evidencia"><input type="checkbox" data-slot-check="ocr-evidencia"><span><a href="placeholder-captura.html?slot=ocr-evidencia" target="_blank">ocr-evidencia</a><small>OCR local y texto fuente conservado.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="match-directo"><input type="checkbox" data-slot-check="match-directo"><span><a href="placeholder-captura.html?slot=match-directo" target="_blank">match-directo</a><small>SKU real dentro de whitelist.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="duda-explicita"><input type="checkbox" data-slot-check="duda-explicita"><span><a href="placeholder-captura.html?slot=duda-explicita" target="_blank">duda-explicita</a><small>Pregunta, candidatos y decisión.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="alta-humana"><input type="checkbox" data-slot-check="alta-humana"><span><a href="placeholder-captura.html?slot=alta-humana" target="_blank">alta-humana</a><small>SKU creado por acción explícita.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="conteo"><input type="checkbox" data-slot-check="conteo"><span><a href="placeholder-captura.html?slot=conteo" target="_blank">conteo</a><small>Lecturas físicas y eventos aceptados.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="faltante"><input type="checkbox" data-slot-check="faltante"><span><a href="placeholder-captura.html?slot=faltante" target="_blank">faltante</a><small>12 esperados, 10 recibidos, faltan 2.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="reclamo-grounded"><input type="checkbox" data-slot-check="reclamo-grounded"><span><a href="placeholder-captura.html?slot=reclamo-grounded" target="_blank">reclamo-grounded</a><small>Borrador + tabla de hechos validada.</small></span><b class="slot-state">Pendiente</b></label>
+        <label class="slot" data-slot-row="resumen-reset"><input type="checkbox" data-slot-check="resumen-reset"><span><a href="placeholder-captura.html?slot=resumen-reset" target="_blank">resumen-reset</a><small>Responsabilidades visibles y nueva corrida.</small></span><b class="slot-state">Pendiente</b></label>
+      </div>
+      <p class="board-note"><noscript>JavaScript está desactivado: los enlaces y el timeline funcionan, pero las casillas no conservan estado.</noscript></p>
+    </section>
 
-	<div class="legend">
-		<span><span class="dot" style="background:#c98a16"></span>Stock (se baja HOY)</span>
-		<span><span class="dot" style="background:#6d5bc7"></span>Placa (se graba HOY)</span>
-		<span><span class="dot" style="background:#2d84cf"></span>Real (se filma MAÑANA)</span>
-	</div>
+    <section aria-labelledby="timeline-title">
+      <div class="section-head">
+        <h2 id="timeline-title">Timeline maestro</h2>
+        <p>La VO y el rótulo de cada beat deben coincidir literalmente con `guion-voz.md`.</p>
+      </div>
 
-	<!-- Playlist: scroll hacia abajo = avance del video. Clic en una fila abre el detalle. -->
+      <div class="timeline">
+        <article class="beat plate-beat" id="beat-01">
+          <time class="beat-time" datetime="PT0S">0:00–0:15<small>15 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 01 · Hook económico</p><h3>FALTAN 2. AHORA.</h3></div><span class="type plate">Placa explicativa</span></header>
+            <p class="vo">Un remito mal recibido no termina en un papel. Termina en stock equivocado, horas de retrabajo, reclamos débiles y dinero que el negocio termina absorbiendo. Acá faltan dos unidades. Y todavía estamos a tiempo de reclamarlas.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Reconciliación 12 / 10 y consecuencias económicas, sin simular interfaz.<div class="asset-list"><a class="asset plate-link" href="placa-impacto.html" target="_blank">Abrir placa-impacto.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>El modelo no produce la diferencia; la placa anticipa el resultado que después debe probar FastAPI.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>El corte final debe vincular este 12 / 10 con la captura real `faltante`; la placa sola no prueba el cálculo.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility code">Código · resultado</span><span class="responsibility na">Edición · contexto</span></div><div class="asset-list"><code>placa-impacto.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row stock" id="c01">
-		<summary>
-			<span class="num">01</span>
-			<span class="time">0:00–0:08 · 8s</span>
-			<span class="meta"><span class="src">Stock</span><span class="scene">Camión de reparto llega a un local; música sube</span></span>
-			<span class="gauge"><i style="width:36%"></i></span>
-			<span class="vo">"Cada mañana, camiones como este entregan mercadería en miles de comercios chicos."</span>
-		</summary>
-		<div class="detail"><span class="chip file">01-stock-camion.mp4</span><span class="chip">Audio: vo-01 + música</span><span class="chip hoy">HOY</span></div>
-	</details>
+        <article class="beat context-beat" id="beat-02">
+          <time class="beat-time" datetime="PT15S">0:15–0:33<small>18 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 02 · Dependencia</p><h3>EL CONOCIMIENTO VIVE EN UNA PERSONA</h3></div><span class="type context">Contexto / b-roll</span></header>
+            <p class="vo">En este depósito, recibir mercadería depende de una sola persona: la que conoce cada proveedor, cada abreviatura y cada SKU de memoria. Si no está, el empleado nuevo se detiene. Y si está, tiene que abandonar otra tarea para ayudarlo.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Empleado nuevo detenido ante un remito; veterano interrumpe otra tarea. Sin pantallas ni app.<div class="asset-list"><span class="asset external">ASSET EXTERNO PENDIENTE</span></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>No aplica: este beat establece el problema humano y no demuestra capacidad del modelo.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>B-roll sin texto legible, logos ni UI; no presentar a una persona concreta como “el experto” de toda la historia.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility human">Persona · tarea</span><span class="responsibility na">Edición · contexto</span></div><div class="asset-list"><code>ASSET EXTERNO PENDIENTE</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row stock" id="c02">
-		<summary>
-			<span class="num">02</span>
-			<span class="time">0:08–0:16 · 8s</span>
-			<span class="meta"><span class="src">Stock</span><span class="scene">Descarga de cajas al carrito, vereda del local</span></span>
-			<span class="gauge"><i style="width:36%"></i></span>
-			<span class="vo">"Lo que llega es un remito en papel y una pila de cajas. El conteo es manual y los errores aparecen días después, cuando el camión ya se fue y el reclamo se perdió."</span>
-		</summary>
-		<div class="detail"><span class="chip file">02-stock-descarga.mp4</span><span class="chip">Audio: vo-02</span><span class="chip hoy">HOY</span></div>
-	</details>
+        <article class="beat context-beat" id="beat-03">
+          <time class="beat-time" datetime="PT33S">0:33–0:48<small>15 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 03 · Costo tardío</p><h3>ERROR TARDE = PÉRDIDA</h3></div><span class="type context">Contexto / b-roll</span></header>
+            <p class="vo">Cada duda demora la recepción. Cada error contamina el stock. Y cuando el faltante aparece días después, el camión ya se fue, la evidencia se perdió y el reclamo puede volverse irreclamable.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Papel, cajas y camión alejándose; corte a evidencia incompleta. No usar producto ficticio.<div class="asset-list"><span class="asset external">ASSET EXTERNO PENDIENTE</span></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>No aplica: muestra el costo de descubrir tarde, sin atribuir prevención garantizada a la IA.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>No agregar ahorro, ROI, frecuencia ni pérdida monetaria inventada; la consecuencia se expresa sin cifra.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility human">Persona · operación</span><span class="responsibility na">Edición · contexto</span></div><div class="asset-list"><code>ASSET EXTERNO PENDIENTE</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row stock" id="c03">
-		<summary>
-			<span class="num">03</span>
-			<span class="time">0:16–0:26 · 10s</span>
-			<span class="meta"><span class="src">Stock</span><span class="scene">Empleado apurado cuenta cajas con un remito en la mano</span></span>
-			<span class="gauge"><i style="width:45%"></i></span>
-			<span class="vo">"La IA en la nube podría ayudar. Pero estos documentos son el negocio: no deberían salir del local."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">LOS DOCUMENTOS SON EL NEGOCIO</span><span class="chip file">03-stock-conteo.mp4</span><span class="chip">Audio: vo-03</span><span class="chip hoy">HOY</span></div>
-	</details>
+        <article class="beat plate-beat" id="beat-04">
+          <time class="beat-time" datetime="PT48S">0:48–1:00<small>12 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 04 · Tesis</p><h3>RECEPCIÓN GUIADA POR IA LOCAL</h3></div><span class="type plate">Placa explicativa</span></header>
+            <p class="vo">Por eso creamos RemitIA: un agente local que convierte cualquier remito en una recepción guiada, para que una persona nueva pueda trabajar con el criterio de un veterano.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Nombre, categoría correcta y secuencia leer → relacionar → preguntar → recibir.<div class="asset-list"><a class="asset plate-link" href="placa-titulo.html" target="_blank">Abrir placa-titulo.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>QVAC aporta lectura e interpretación local; RemitIA no se presenta como sistema de conteo de stock.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>La categoría visible debe ser “recepción guiada”; no sumar claims de precisión o integración.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · lenguaje</span><span class="responsibility human">Persona · criterio</span></div><div class="asset-list"><code>placa-titulo.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row placa" id="c04">
-		<summary>
-			<span class="num">04</span>
-			<span class="time">0:26–0:32 · 6s</span>
-			<span class="meta"><span class="src">Placa título</span><span class="scene">Logo + tagline (grabar placa-titulo.html)</span></span>
-			<span class="gauge"><i style="width:27%"></i></span>
-			<span class="vo mute">Sin voz: golpe musical.</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">RemitIA · IA LOCAL PARA RECEPCIÓN DE MERCADERÍA</span><span class="chip file">04-placa-titulo.mp4</span><span class="chip hoy">HOY</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-05">
+          <time class="beat-time" datetime="PT1M">1:00–1:14<small>14 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 05 · Localidad</p><h3>QVAC LOCAL · SIN NUBE</h3></div><span class="type pending">Placeholder pendiente</span></header>
+            <p class="vo">La inteligencia corre en la notebook del depósito con QVAC. Sin nube, sin claves API y sin enviar documentos comerciales fuera del negocio. Incluso sin internet, la recepción continúa.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Estado ready, modelos cargados y red externa desconectada en una captura honesta.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=ready-offline" target="_blank">Abrir ready-offline</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Worker y modelos QVAC reales disponibles localmente; sin proveedor fake ni fallback remoto.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>Modo estricto activo y recepción habilitada con la red externa desconectada.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · inferencia local</span><span class="responsibility code">Código · health</span></div><div class="asset-list"><code>placeholder-captura.html?slot=ready-offline</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c05">
-		<summary>
-			<span class="num">05</span>
-			<span class="time">0:32–0:42 · 10s</span>
-			<span class="meta"><span class="src">Real · T1</span><span class="scene">Google sin internet + app con banner READY</span></span>
-			<span class="gauge"><i style="width:45%"></i></span>
-			<span class="vo">"Esto es RemitIA. OCR, un modelo de lenguaje, matching de productos: todo corre en esta notebook con QVAC by Tether. Sin internet, y sigue funcionando."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">100% LOCAL · SIN NUBE</span><span class="chip file">05-t1-sin-internet.mp4</span><span class="chip">Audio: vo-04</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-06">
+          <time class="beat-time" datetime="PT1M14S">1:14–1:30<small>16 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 06 · Documento nuevo</p><h3>UNA FOTO · UNA CORRIDA REAL</h3></div><span class="type pending">2 placeholders</span></header>
+            <p class="vo">Esta es una foto nueva de un remito real, no un PDF preparado. QVAC realiza OCR local, estructura cada renglón y conserva el texto original que respalda el resultado.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Papel físico → captura desde la app → OCR y renglones con evidencia.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=foto-remito" target="_blank">foto-remito</a><a class="asset pending-link" href="placeholder-captura.html?slot=ocr-evidencia" target="_blank">ocr-evidencia</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>OCR y estructuración reales sobre esa foto; texto fuente conservado; incertidumbre visible si corresponde.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>JPG o PNG nuevo, misma corrida, fuente legible y vínculo verificable entre renglón y OCR.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility human">Persona · foto</span><span class="responsibility qvac">QVAC · OCR</span></div><div class="asset-list"><code>foto-remito + ocr-evidencia</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c06">
-		<summary>
-			<span class="num">06</span>
-			<span class="time">0:42–0:56 · 14s</span>
-			<span class="meta"><span class="src">Real · T2</span><span class="scene">Manos + remito + foto desde la app</span></span>
-			<span class="gauge"><i style="width:64%"></i></span>
-			<span class="vo">"El empleado le saca una foto al remito. El documento nunca sale del local."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">EL DOCUMENTO NUNCA SALE DEL DEPÓSITO</span><span class="chip file">06-t2-foto-remito.mp4</span><span class="chip">Audio: vo-05</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-07">
+          <time class="beat-time" datetime="PT1M30S">1:30–1:46<small>16 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 07 · Match acotado</p><h3>CATÁLOGO CERRADO</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">Después interpreta el lenguaje del proveedor y lo relaciona con el catálogo interno. Pero trabaja dentro de límites estrictos: solo puede seleccionar entre los SKU que recibió de FastAPI.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Intercalar el mapa explicativo con un match directo de la corrida real.<div class="asset-list"><a class="asset plate-link" href="placa-mapeo.html" target="_blank">placa-mapeo.html</a><a class="asset pending-link" href="placeholder-captura.html?slot=match-directo" target="_blank">match-directo</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Veredicto categórico y SKU elegido exclusivamente entre los candidatos suministrados.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>El SKU mostrado existe en `demo-data/catalog.json`; la API rechaza cualquier SKU ajeno.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · interpreta</span><span class="responsibility code">FastAPI · whitelist</span></div><div class="asset-list"><code>placa-mapeo.html + match-directo</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c07">
-		<summary>
-			<span class="num">07</span>
-			<span class="time">0:56–1:06 · 10s</span>
-			<span class="meta"><span class="src">Real · T3</span><span class="scene">Pantalla Procesando; salto del contador (edición honesta)</span></span>
-			<span class="gauge"><i style="width:45%"></i></span>
-			<span class="vo">"QVAC lo lee acá mismo: OCR, extracción de renglones y matching contra el catálogo del propio comercio."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">OCR LOCAL + LLM LOCAL</span><span class="chip file">07-t3-procesando.mp4</span><span class="chip">Audio: vo-06</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-08">
+          <time class="beat-time" datetime="PT1M46S">1:46–2:00<small>14 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 08 · Incertidumbre</p><h3>LA IA HONESTA PREGUNTA</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">Cuando la información no alcanza, RemitIA no adivina. Explica la duda, presenta los candidatos y pide una decisión concreta. La velocidad nunca se compra con una alucinación.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Pregunta real “¿cromado o negro?”, opciones y toque de la persona.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=duda-explicita" target="_blank">duda-explicita</a><a class="asset plate-link" href="placa-mapeo.html" target="_blank">placa-mapeo.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Pregunta basada en atributos reales; no emite confianza numérica ni oculta ambigüedad.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>Candidatos reales de esa corrida; selección humana visible y evento persistido.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · pregunta</span><span class="responsibility human">Persona · elige</span></div><div class="asset-list"><code>duda-explicita + placa-mapeo.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c08">
-		<summary>
-			<span class="num">08</span>
-			<span class="time">1:06–1:16 · 10s</span>
-			<span class="meta"><span class="src">Real · T4</span><span class="scene">Foto movida → pantalla de rechazo</span></span>
-			<span class="gauge"><i style="width:45%"></i></span>
-			<span class="vo">"¿Y si la foto salió mal? RemitIA se niega a adivinar. Pide otra foto: nunca inventa datos."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">¿FOTO MALA? SE NIEGA A ADIVINAR</span><span class="chip file">08-t4-foto-mala.mp4</span><span class="chip">Audio: vo-07</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-09">
+          <time class="beat-time" datetime="PT2M">2:00–2:11<small>11 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 09 · Sin candidato</p><h3>EL MODELO NO INVENTA SKU</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">Y si el producto no existe en el catálogo, el modelo tampoco lo inventa. La persona lo asigna o lo crea mediante una acción explícita que queda registrada.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Línea sin candidato → alta humana → `ACC-DUCH-01` registrado después de la acción.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=alta-humana" target="_blank">alta-humana</a><a class="asset plate-link" href="placa-mapeo.html" target="_blank">placa-mapeo.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Devuelve `unmatched`; nunca presenta `ACC-DUCH-01` como candidato preexistente.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>Formulario explícito, unicidad validada y evento `product_created`; el resultado aparece después de confirmar.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · no sabe</span><span class="responsibility human">Persona · crea</span><span class="responsibility code">Código · registra</span></div><div class="asset-list"><code>alta-humana + placa-mapeo.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c09">
-		<summary>
-			<span class="num">09</span>
-			<span class="time">1:16–1:34 · 18s</span>
-			<span class="meta"><span class="src">Real · T5</span><span class="scene">Revisión; pregunta del Bilbao; toque en "cromado"</span></span>
-			<span class="gauge"><i style="width:82%"></i></span>
-			<span class="vo">"La mayoría de los renglones matchearon solos. Y cuando el modelo duda, lo dice: una pregunta, dos candidatos, un toque."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">LA IA HONESTA PREGUNTA EN VEZ DE ADIVINAR</span><span class="chip file">09-t5-revision.mp4</span><span class="chip">Audio: vo-08</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-10">
+          <time class="beat-time" datetime="PT2M11S">2:11–2:27<small>16 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 10 · Conteo</p><h3>LA IA NO CUENTA · EL CÓDIGO SÍ</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">Ahora contamos lo recibido. Cada lectura genera un evento y FastAPI suma y recalcula. La IA interpreta lenguaje; no decide cantidades, no calcula diferencias y no modifica el stock por su cuenta.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Lecturas físicas, confirmación de cantidad y contador que cambia con eventos aceptados.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=conteo" target="_blank">conteo</a><a class="asset plate-link" href="placa-flujo.html" target="_blank">placa-flujo.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>No interviene en aritmética, cantidades, diferencias ni transición de negocio.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>Cada incremento corresponde a un evento real e idempotente; FastAPI es la fuente de verdad.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility code">FastAPI · suma</span><span class="responsibility human">Persona · confirma</span></div><div class="asset-list"><code>conteo + placa-flujo.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c10">
-		<summary>
-			<span class="num">10</span>
-			<span class="time">1:34–1:50 · 16s</span>
-			<span class="meta"><span class="src">Real · T6</span><span class="scene">Alta de la ducha con SKU exacto ACC-DUCH-01</span></span>
-			<span class="gauge"><i style="width:73%"></i></span>
-			<span class="vo">"Este producto no está en el catálogo. El modelo nunca inventa un SKU: lo crea la persona, en segundos."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">EL MODELO NUNCA INVENTA UN SKU</span><span class="chip file">10-t6-alta-sku.mp4</span><span class="chip">Audio: vo-09</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-11">
+          <time class="beat-time" datetime="PT2M27S">2:27–2:40<small>13 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 11 · Momento económico</p><h3>12 ESPERADOS · 10 RECIBIDOS</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">El remito esperaba doce flexibles. Llegaron diez. El faltante aparece mientras las cajas, el chofer y la evidencia todavía están presentes.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Resumen real 12 / 10 / faltan 2; corte breve a cajas y remito aún presentes.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=faltante" target="_blank">faltante</a><a class="asset plate-link" href="placa-impacto.html" target="_blank">placa-impacto.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>No calcula el faltante. La reconciliación pertenece únicamente a FastAPI.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>Snapshot congelado con 12 esperados, 10 recibidos y 2 faltantes; misma recepción y sin edición que altere hechos.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility code">FastAPI · diferencia</span><span class="responsibility human">Persona · finaliza</span></div><div class="asset-list"><code>faltante + placa-impacto.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c11">
-		<summary>
-			<span class="num">11</span>
-			<span class="time">1:50–2:12 · 22s</span>
-			<span class="meta"><span class="src">Real · T7</span><span class="scene">La cámara escanea las 3 cajas iguales; el contador sube</span></span>
-			<span class="gauge"><i style="width:100%"></i></span>
-			<span class="vo">"Ahora el conteo. La cámara del celu escanea cada caja y el modelo no hace ninguna cuenta. Los números los suma código determinista."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">LOS LLM NO CUENTAN. EL CÓDIGO SÍ.</span><span class="chip file">11-t7-escaneo.mp4</span><span class="chip">Audio: vo-10</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-12">
+          <time class="beat-time" datetime="PT2M40S">2:40–2:52<small>12 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 12 · Reclamo</p><h3>PROSA IA · HECHOS EN CÓDIGO</h3></div><span class="type pending">Captura + placa</span></header>
+            <p class="vo">QVAC redacta el reclamo. Pero cada producto, cada cantidad y cada diferencia provienen del snapshot validado por código. El empleado revisa y confirma antes de enviarlo.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>El escenario faltante de `R-1842` abre un borrador explicativo; intercalar con la captura real de prosa y hechos.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=reclamo-grounded" target="_blank">reclamo-grounded</a><a class="asset plate-link" href="placa-final.html" target="_blank">placa-final.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Redacta prosa desde el snapshot; exacto cierra sin reclamo y la placa no demuestra ejecución.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>`status: draft`, grounding validado o fallback explícito; “BORRADOR · NO ENVIADO”, revisión humana y rótulo “PLACA EXPLICATIVA” visibles.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · prosa</span><span class="responsibility code">Código · hechos</span><span class="responsibility human">Persona · revisa</span></div><div class="asset-list"><code>reclamo-grounded + placa-final.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
 
-	<details class="row real" id="c12">
-		<summary>
-			<span class="num">12</span>
-			<span class="time">2:12–2:24 · 12s</span>
-			<span class="meta"><span class="src">Real · T8</span><span class="scene">Modal "¿Ya contaste todo?" → confirmar</span></span>
-			<span class="gauge"><i style="width:55%"></i></span>
-			<span class="vo">"Doce flexibles esperados. Diez escaneados. El empleado confirma: la decisión queda en manos de la persona."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">ESPERADOS 12 · CONTADOS 10</span><span class="chip file">12-t8-confirmar.mp4</span><span class="chip">Audio: vo-11</span><span class="chip man">MAÑANA</span></div>
-	</details>
+        <article class="beat pending-beat" id="beat-13">
+          <time class="beat-time" datetime="PT2M52S">2:52–3:00<small>8 s</small></time>
+          <div class="beat-card">
+            <header class="beat-head"><div><p class="beat-number">Beat 13 · Cierre</p><h3>INTERPRETA · CALCULA · DECIDE</h3></div><span class="type pending">Captura + placa final</span></header>
+            <p class="vo">RemitIA no reemplaza personas. Reemplaza la dependencia del experto en esta tarea. QVAC interpreta. El código valida y calcula. La persona decide.</p>
+            <dl class="beat-spec">
+              <div class="spec"><dt>Fuente visual</dt><dd>Fan-out exacto / faltante / sobrante / inesperado, borrador abierto y cierre integrado de responsabilidades; luego reset real.<div class="asset-list"><a class="asset pending-link" href="placeholder-captura.html?slot=resumen-reset" target="_blank">resumen-reset</a><a class="asset plate-link" href="placa-final.html" target="_blank">placa-final.html</a></div></dd></div>
+              <div class="spec"><dt>Criterio QVAC</dt><dd>Su aporte queda limitado a interpretación y prosa grounded; código calcula y la persona revisa y decide.</dd></div>
+              <div class="spec"><dt>Gate</dt><dd>La placa permanece explicativa, sin envío automático; la captura real demuestra reset y nueva recepción limpia.</dd></div>
+              <div class="spec"><dt>Responsabilidad y archivo</dt><dd><div class="responsibilities"><span class="responsibility qvac">QVAC · interpreta</span><span class="responsibility code">Código · valida</span><span class="responsibility human">Persona · decide</span></div><div class="asset-list"><code>resumen-reset + placa-final.html</code></div></dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </section>
 
-	<details class="row real" id="c13">
-		<summary>
-			<span class="num">13</span>
-			<span class="time">2:24–2:44 · 20s</span>
-			<span class="meta"><span class="src">Real · T9</span><span class="scene">Reclamo con tabla de hechos, scroll lento</span></span>
-			<span class="gauge"><i style="width:91%"></i></span>
-			<span class="vo">"Antes de que el camión se vaya, el reclamo ya está escrito, fundado en el documento, los escaneos y las diferencias. Cada número sale del código, no del modelo."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">RECLAMO FUNDADO · LISTO ANTES DE QUE SE VAYA EL CAMIÓN</span><span class="chip file">13-t9-reclamo.mp4</span><span class="chip">Audio: vo-12</span><span class="chip man">MAÑANA</span></div>
-	</details>
+    <section class="export-gate" aria-labelledby="export-title">
+      <h2 id="export-title">Gate de exportación</h2>
+      <p>Exportar solo cuando las diez capturas reales hayan reemplazado visualmente sus placeholders y cada gate tenga evidencia revisada. <strong>Las casillas, las placas y los placeholders no prueban la capacidad.</strong> Corte final: 1920×1080, 16:9, H.264, duración máxima 3:00.</p>
+    </section>
+  </main>
 
-	<details class="row real" id="c14">
-		<summary>
-			<span class="num">14</span>
-			<span class="time">2:44–2:52 · 8s</span>
-			<span class="meta"><span class="src">Real · T10</span><span class="scene">Resumen + sello QVAC</span></span>
-			<span class="gauge"><i style="width:36%"></i></span>
-			<span class="vo">"Qué hizo la IA, qué hizo el código y qué decidió la persona: RemitIA mantiene esa línea visible."</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">PROCESADO LOCALMENTE CON QVAC</span><span class="chip file">14-t10-resumen.mp4</span><span class="chip">Audio: vo-13</span><span class="chip man">MAÑANA</span></div>
-	</details>
+  <script>
+    (function () {
+      "use strict";
+      var storageKey = "remitia-demo-gates-v1";
+      var checks = Array.prototype.slice.call(document.querySelectorAll("[data-slot-check]"));
+      var saved = {};
 
-	<details class="row stock" id="c15">
-		<summary>
-			<span class="num">15</span>
-			<span class="time">2:52–2:57 · 5s</span>
-			<span class="meta"><span class="src">Stock</span><span class="scene">El camión se va; el local queda en calma</span></span>
-			<span class="gauge"><i style="width:23%"></i></span>
-			<span class="vo">"Local, honesta y lista para el próximo camión."</span>
-		</summary>
-		<div class="detail"><span class="chip file">15-stock-camion-se-va.mp4</span><span class="chip">Audio: vo-14</span><span class="chip hoy">HOY</span></div>
-	</details>
+      try {
+        saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      } catch (error) {
+        saved = {};
+      }
 
-	<details class="row placa" id="c16">
-		<summary>
-			<span class="num">16</span>
-			<span class="time">2:57–3:00 · 3s</span>
-			<span class="meta"><span class="src">Placa final</span><span class="scene">Equipo · track · repo (grabar placa-final.html)</span></span>
-			<span class="gauge"><i style="width:14%"></i></span>
-			<span class="vo mute">Sin voz: la música cierra.</span>
-		</summary>
-		<div class="detail"><span class="chip rotulo">PIPELINE REAL · SIN NUBE · SIN TRUCOS</span><span class="chip file">16-placa-final.mp4</span><span class="chip hoy">HOY</span></div>
-	</details>
+      function render() {
+        var count = 0;
+        checks.forEach(function (check) {
+          var slot = check.getAttribute("data-slot-check");
+          var row = document.querySelector('[data-slot-row="' + slot + '"]');
+          var state = row.querySelector(".slot-state");
+          row.classList.toggle("is-checked", check.checked);
+          state.textContent = check.checked ? "Gate aprobado" : "Pendiente";
+          if (check.checked) count += 1;
+        });
+        document.getElementById("gate-count").textContent = count + " / " + checks.length;
+      }
+
+      checks.forEach(function (check) {
+        var slot = check.getAttribute("data-slot-check");
+        check.checked = saved[slot] === true;
+        check.addEventListener("change", function () {
+          saved[slot] = check.checked;
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(saved));
+          } catch (error) {
+            // The checklist still works for this page view when file storage is unavailable.
+          }
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
 </body>
 </html>

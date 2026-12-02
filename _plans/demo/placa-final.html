@@ -1,72 +1,129 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>RemitIA — placa final (grabar en pantalla completa)</title>
-<style>
-	* { margin: 0; box-sizing: border-box; }
-	html, body { height: 100%; }
-	body {
-		background: #060d1a;
-		font-family: "Segoe UI", system-ui, Arial, sans-serif;
-		overflow: hidden; cursor: none;
-	}
-	.stage {
-		position: relative; height: 100%;
-		display: flex; flex-direction: column; align-items: center; justify-content: center;
-		gap: 2vh;
-		background: radial-gradient(ellipse 80% 60% at 50% 45%, #0c1e38 0%, #060d1a 70%);
-	}
-	.logo {
-		font-size: 6.5vw; font-weight: 700; letter-spacing: -0.02em;
-		color: #f3f7fc; line-height: 1;
-		opacity: 0; transform: translateY(2.5vh);
-	}
-	.logo b { color: #38bdf8; font-weight: 700; }
-	.line {
-		font-size: 2vw; color: #9fb3cc; letter-spacing: 0.02em;
-		opacity: 0; transform: translateY(2vh);
-	}
-	.line b { color: #dbe7f5; font-weight: 600; }
-	.repo {
-		font-family: Consolas, "Courier New", monospace;
-		font-size: 1.8vw; color: #38bdf8;
-		opacity: 0; transform: translateY(2vh);
-	}
-	.motto {
-		margin-top: 2.5vh; font-size: 1.6vw; font-weight: 600;
-		letter-spacing: 0.2em; text-transform: uppercase; color: #45607f;
-		opacity: 0; transform: translateY(2vh);
-	}
-	.playing .logo   { animation: rise 0.9s cubic-bezier(.2,.7,.2,1) 0.2s forwards; }
-	.playing .l1     { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) 0.8s forwards; }
-	.playing .l2     { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) 1.2s forwards; }
-	.playing .repo   { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) 1.6s forwards; }
-	.playing .motto  { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) 2.2s forwards; }
-	@keyframes rise { to { opacity: 1; transform: translateY(0); } }
-	.hint {
-		position: fixed; inset: auto 0 4vh 0; text-align: center;
-		font-size: 1.2vw; color: #45607f; cursor: default;
-	}
-	.playing .hint { display: none; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Scenarios and draft</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .final-layout { --stage-color: var(--human); display: grid; height: 100%; grid-template-rows: auto auto 1fr auto; gap: 1.05cqw; }
+    .final-head { display: flex; align-items: end; justify-content: space-between; }
+    .final-head h1 { font-size: 3.55cqw; }
+    .explain-label { color: #879aaf; font: 700 0.62cqw/1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; }
+    .final-main { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 2.6cqw; min-height: 0; align-items: center; }
+    .fanout { position: relative; min-height: 35cqw; padding-left: 1cqw; }
+    .fan-root { position: absolute; top: 14cqw; left: 0; display: grid; width: 8.2cqw; min-height: 7cqw; place-items: center; padding: 0.7cqw; transform: rotate(-2deg); }
+    .fan-root .icon { width: 2.7cqw; height: 2.7cqw; color: #0d6b75; }
+    .fan-root b { font: 700 0.75cqw/1 var(--mono); }
+    .scenario-list { position: absolute; top: 1.4cqw; right: 0; bottom: 1.4cqw; left: 11.7cqw; display: grid; grid-template-rows: repeat(4, 1fr); gap: 0.55cqw; }
+    .scenario-list::before { position: absolute; top: 2.8cqw; bottom: 2.8cqw; left: -1.5cqw; width: 0.12cqw; background: #536980; content: ""; }
+    .scenario-list::after { position: absolute; top: 50%; left: -3.5cqw; width: 2cqw; height: 0.12cqw; background: #536980; content: ""; }
+    .scenario { position: relative; display: grid; grid-template-columns: 2.7cqw 1fr; gap: 0.65cqw; align-items: center; min-height: 6.9cqw; padding: 0.65cqw 0.8cqw; border-left: 0.18cqw solid var(--scenario); background: rgba(231, 237, 241, 0.04); }
+    .scenario::before { position: absolute; top: 50%; left: -1.5cqw; width: 1.35cqw; height: 0.12cqw; background: #536980; content: ""; }
+    .scenario .icon { width: 2.5cqw; height: 2.5cqw; color: var(--scenario); }
+    .scenario b { display: block; font: 700 1.05cqw/1 var(--display); text-transform: uppercase; }
+    .scenario span { display: block; margin-top: 0.28cqw; color: var(--paper-muted); font: 700 0.58cqw/1.15 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+    .scenario.exact { --scenario: var(--code); }
+    .scenario.missing { --scenario: var(--bad); border: 0.13cqw solid var(--bad); border-left-width: 0.32cqw; background: rgba(255, 90, 95, 0.08); }
+    .scenario.over { --scenario: var(--code); }
+    .scenario.unexpected { --scenario: var(--human); }
+    .to-draft { position: absolute; z-index: 3; top: 36%; right: -3.9cqw; width: 4cqw; height: 0.16cqw; background: var(--bad); transform-origin: left; }
+    .to-draft::after { position: absolute; top: -0.25cqw; right: 0; width: 0.55cqw; height: 0.55cqw; border-top: 0.14cqw solid var(--bad); border-right: 0.14cqw solid var(--bad); content: ""; transform: rotate(45deg); }
+    .draft-wrap { position: relative; min-height: 30cqw; }
+    .envelope-back { position: absolute; right: 1.2cqw; top: 6cqw; left: 1.2cqw; height: 21cqw; border: 0.15cqw solid #8fa1b1; background: #cbd7de; }
+    .envelope-back::before,
+    .envelope-back::after { position: absolute; right: 0; bottom: 0; left: 0; height: 100%; content: ""; }
+    .envelope-back::before { background: linear-gradient(32deg, var(--paper) 49.6%, transparent 50%); }
+    .envelope-back::after { background: linear-gradient(-32deg, var(--paper) 49.6%, transparent 50%); }
+    .draft-sheet { position: absolute; z-index: 2; inset: 4cqw 2.7cqw auto 2.7cqw; padding: 1.2cqw 1.45cqw 1.15cqw; transform: rotate(0.5deg); }
+    .draft-top { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; padding-bottom: 0.8cqw; border-bottom: 0.12cqw solid #a1afba; }
+    .draft-top > div { display: flex; gap: 0.65cqw; align-items: center; }
+    .draft-top .icon { width: 2.5cqw; height: 2.5cqw; color: #0d6b75; }
+    .draft-top b { display: block; color: #0d6b75; font: 700 0.72cqw/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .draft-status { padding: 0.42cqw 0.55cqw; border: 0.12cqw solid #966c05; color: #6b4d05; font: 700 0.62cqw/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+    .draft-copy { min-height: 5.2cqw; margin-top: 1cqw; padding: 0.9cqw 0; border-block: 0.1cqw dashed #9aaab7; color: #23374c; font: 600 0.82cqw/1.55 var(--mono); }
+    .draft-line { display: block; width: var(--chars); max-width: 100%; overflow: hidden; white-space: nowrap; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.9cqw; border: 0.12cqw solid #77a08d; }
+    .fact { padding: 0.7cqw 0.45cqw; border-right: 0.1cqw solid #91aa9e; text-align: center; }
+    .fact:last-child { border-right: 0; }
+    .fact b { display: block; color: #235f48; font: 700 1.7cqw/0.8 var(--display); }
+    .fact span { display: block; margin-top: 0.4cqw; color: #61758a; font: 700 0.52cqw/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+    .review { display: flex; align-items: center; justify-content: space-between; margin-top: 0.8cqw; color: #6b4d05; font: 700 0.68cqw/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+    .review > span { display: flex; gap: 0.45cqw; align-items: center; }
+    .review .icon { width: 2.1cqw; height: 2.1cqw; color: #966c05; }
+    .role-line { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 0.2cqw; border-top: 0.16cqw solid #6d8195; }
+    .role-line span { padding-top: 0.55cqw; font: 700 0.58cqw/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
+    .role-line span:nth-child(1) { color: var(--qvac); text-align: left; }
+    .role-line span:nth-child(2) { color: var(--code); text-align: center; }
+    .role-line span:nth-child(3) { color: var(--human); text-align: right; }
+    .has-js .scenario { opacity: 0; transform: translateX(-2cqw); }
+    .has-js .plate-stage.is-playing .scenario:nth-child(1) { animation: scenario-open 420ms ease 850ms forwards; }
+    .has-js .plate-stage.is-playing .scenario:nth-child(2) { animation: scenario-open 420ms ease 1250ms forwards; }
+    .has-js .plate-stage.is-playing .scenario:nth-child(3) { animation: scenario-open 420ms ease 1650ms forwards; }
+    .has-js .plate-stage.is-playing .scenario:nth-child(4) { animation: scenario-open 420ms ease 2050ms forwards; }
+    .has-js .to-draft { transform: scaleX(0); }
+    .has-js .plate-stage.is-playing .to-draft { animation: draft-link 520ms ease 2550ms forwards; }
+    .has-js .draft-sheet { opacity: 0; transform: translateY(13cqw) rotate(0.5deg); }
+    .has-js .plate-stage.is-playing .draft-sheet { animation: draft-rise 850ms cubic-bezier(0.2, 0.72, 0.2, 1) 2850ms forwards; }
+    .has-js .draft-line { width: 0; border-right: 0.11cqw solid var(--qvac); }
+    .has-js .plate-stage.is-playing .draft-line.one { animation: type-line 600ms steps(7, end) 3800ms forwards; }
+    .has-js .plate-stage.is-playing .draft-line.two { animation: type-line 850ms steps(31, end) 4800ms forwards; }
+    @keyframes scenario-open { to { opacity: 1; transform: translateX(0); } }
+    @keyframes draft-link { to { transform: scaleX(1); } }
+    @keyframes draft-rise { to { opacity: 1; transform: rotate(0.5deg); } }
+    @keyframes type-line { to { width: var(--chars); } }
+    @media (prefers-reduced-motion: reduce) { .has-js .draft-line { width: var(--chars); border-right: 0; } }
+  </style>
 </head>
-<body>
-<div class="stage" id="stage">
-	<div class="logo">Remit<b>IA</b></div>
-	<div class="line l1">Built for the <b>QVAC by Tether</b> track</div>
-	<div class="line l2"><b>Luis · Rachid · Nahuel</b></div>
-	<div class="repo">github.com/RachidEsper/RemitIA</div>
-	<div class="motto">Real pipeline · No cloud · No fakes</div>
-	<p class="hint">F11 para pantalla completa → iniciá la grabación (Win+Alt+R) → clic para lanzar la animación</p>
-</div>
-<script>
-	const stage = document.getElementById('stage');
-	document.addEventListener('click', () => {
-		stage.classList.remove('playing');
-		void stage.offsetWidth;
-		stage.classList.add('playing');
-	});
-</script>
+<body class="demo-plate">
+  <main class="plate-stage" id="final-stage" data-animated>
+    <button class="replay" type="button" data-replay aria-controls="final-stage">Replay</button>
+    <div class="plate-content final-layout">
+      <nav class="storybar anim-fade" style="--delay:80ms" aria-label="Delivery note R-1842 journey">
+        <span class="receipt-id"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>R-1842</span>
+        <span class="story-track"><span class="story-step">Document</span><span class="story-step">Interpret</span><span class="story-step">Verify</span><span class="story-step active">Act</span></span>
+      </nav>
+
+      <header class="final-head anim-fade" style="--delay:180ms">
+        <h1 class="display">From scenario to draft</h1>
+        <span class="explain-label">Explanatory slide</span>
+      </header>
+
+      <section class="final-main" aria-label="Contract scenarios for the delivery note, plus an explanatory draft example">
+        <div class="fanout">
+          <div class="paper-sheet fan-root anim-enter" style="--delay:350ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg><b>R-1842</b></div>
+          <div class="scenario-list">
+            <div class="scenario exact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg><div><b>Exact</b><span>Closed · no claim</span></div></div>
+            <div class="scenario missing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10M9 7l8 4"/></svg><div><b>Short</b><span>Supplier draft</span></div><i class="to-draft" aria-hidden="true"></i></div>
+            <div class="scenario over"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10M12 4v5M9.5 6.5 12 9l2.5-2.5"/></svg><div><b>Over</b><span>Difference · draft</span></div></div>
+            <div class="scenario unexpected"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.7 9a2.5 2.5 0 1 1 3.2 2.4c-.9.3-.9 1-.9 1.6M12 16.5h.01"/></svg><div><b>Unexpected</b><span>Review · grounded draft</span></div></div>
+          </div>
+        </div>
+
+        <div class="draft-wrap">
+          <div class="envelope-back" aria-hidden="true"></div>
+          <article class="paper-sheet draft-sheet" aria-label="Example of an unsent draft">
+            <header class="draft-top">
+              <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3Z"/><path d="m3 7 9 7 9-7"/></svg><b>QVAC drafts</b></div>
+              <span class="draft-status">Draft · not sent</span>
+            </header>
+            <div class="draft-copy">
+              <span class="draft-line one" style="--chars:7ch">R-1842:</span>
+              <span class="draft-line two" style="--chars:31ch">we expected 12; we received 10.</span>
+            </div>
+            <div class="facts" aria-label="Facts provided by code">
+              <span class="fact"><b>12</b><span>Expected</span></span>
+              <span class="fact"><b>10</b><span>Received</span></span>
+              <span class="fact"><b>2</b><span>Missing</span></span>
+            </div>
+            <div class="review anim-fade" style="--delay:5750ms"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6.5 7H10c-2 0-3.5-1-4.5-2.6L3.8 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16"/></svg>Human review</span></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="role-line anim-fade" style="--delay:6100ms"><span>QVAC interprets</span><span>Code computes</span><span>Person decides</span></footer>
+    </div>
+  </main>
+  <script src="demo-shared.js"></script>
 </body>
 </html>

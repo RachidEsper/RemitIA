@@ -1,0 +1,5 @@
+.env
+
+# Video generado con Veo: pesado y regenerable con veo-clip.py
+_plans/demo/video/
+bash.exe.stackdump

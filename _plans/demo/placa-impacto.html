@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | The cost of receiving</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .impact-layout { --stage-color: var(--bad); display: grid; height: 100%; grid-template-rows: auto auto 1fr; gap: 1.5cqw; }
+    .impact-head { display: flex; align-items: end; justify-content: space-between; gap: 2cqw; }
+    .impact-head h1 { font-size: 5.2cqw; }
+    .impact-head .eyebrow { padding-bottom: 0.5cqw; color: var(--paper-muted); }
+    .impact-head strong { color: var(--bad); }
+    .impact-hero { display: grid; grid-template-columns: 1.42fr 0.58fr; gap: 2.2cqw; min-height: 0; align-items: center; }
+    .dock { position: relative; min-height: 35cqw; }
+    .impact-receipt { position: absolute; inset: 2.1cqw 1.5cqw 1.8cqw 0.8cqw; padding: 1.7cqw 1.9cqw; transform: rotate(-1deg); }
+    .impact-receipt::before { position: absolute; inset: 0.8cqw auto 0.8cqw 0; width: 0.7cqw; background: repeating-linear-gradient(180deg, transparent 0 0.75cqw, rgba(11, 22, 40, 0.2) 0.75cqw 0.86cqw); content: ""; }
+    .receipt-meta { display: flex; justify-content: space-between; color: #52657a; }
+    .receipt-line { display: grid; grid-template-columns: 1fr auto; gap: 1cqw; align-items: end; margin-top: 1.25cqw; padding: 1cqw 0; border-block: 0.1cqw dashed rgba(11, 22, 40, 0.26); }
+    .receipt-line b { font: 700 1.85cqw/1 var(--display); text-transform: uppercase; }
+    .receipt-line code { color: #0d6b75; font: 700 0.9cqw/1 var(--mono); }
+    .box-run { display: flex; gap: 1.05cqw; align-items: end; margin-top: 1.5cqw; padding-left: 1.5cqw; }
+    .crate { display: grid; width: 7.2cqw; height: 6.6cqw; place-items: center; border: 0.15cqw solid #536679; background: #d5dfe5; color: #263a50; }
+    .crate .icon { width: 4cqw; height: 4cqw; }
+    .crate.ghost { border-style: dashed; background: transparent; color: var(--bad); opacity: 0.56; }
+    .crate.ghost .icon { stroke-dasharray: 3 3; }
+    .reconciliation { position: absolute; right: 2.2cqw; bottom: 2.4cqw; display: grid; grid-template-columns: auto 5.2cqw auto; gap: 0.8cqw; align-items: center; color: var(--ledger); }
+    .quantity { display: grid; text-align: center; }
+    .quantity b { font: 700 4.6cqw/0.8 var(--display); }
+    .quantity span { margin-top: 0.45cqw; color: #52657a; font: 700 0.65cqw/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .quantity.received b { color: #234d40; }
+    .recon-arrow { position: relative; height: 0.16cqw; background: #52657a; }
+    .recon-arrow::after { position: absolute; right: -0.05cqw; top: -0.27cqw; width: 0.55cqw; height: 0.55cqw; border-top: 0.15cqw solid #52657a; border-right: 0.15cqw solid #52657a; content: ""; transform: rotate(45deg); }
+    .stamp { position: absolute; right: 3cqw; top: 9.5cqw; padding: 0.55cqw 0.85cqw; border: 0.3cqw double var(--bad); color: #d92f38; font: 700 2.2cqw/0.9 var(--display); letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(-7deg); }
+    .cost-rail { position: relative; display: grid; gap: 1.05cqw; padding-left: 1.4cqw; }
+    .cost-rail::before { position: absolute; top: 2.1cqw; bottom: 2.1cqw; left: 0.35cqw; width: 0.12cqw; background: var(--bad); content: ""; }
+    .cost { position: relative; display: grid; grid-template-columns: 3.2cqw 1fr; gap: 0.8cqw; align-items: center; min-height: 4.5cqw; }
+    .cost::before { position: absolute; left: -1.05cqw; width: 0.7cqw; height: 0.12cqw; background: var(--bad); content: ""; }
+    .cost .icon { width: 2.7cqw; height: 2.7cqw; color: var(--paper-muted); }
+    .cost b { font: 700 1.35cqw/1 var(--display); text-transform: uppercase; }
+    .has-js .impact-receipt { opacity: 0; transform: translateX(-22cqw) rotate(-4deg); }
+    .has-js .plate-stage.is-playing .impact-receipt { animation: receipt-arrive 900ms cubic-bezier(0.2, 0.72, 0.2, 1) 500ms forwards; }
+    .has-js .stamp { opacity: 0; transform: rotate(-7deg) scale(1.65); }
+    .has-js .plate-stage.is-playing .stamp { animation: impact-stamp 480ms cubic-bezier(0.18, 0.8, 0.28, 1.1) 4700ms forwards; }
+    @keyframes receipt-arrive { to { opacity: 1; transform: rotate(-1deg); } }
+    @keyframes impact-stamp { to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+  </style>
+</head>
+<body class="demo-plate">
+  <main class="plate-stage" id="impact-stage" data-animated>
+    <button class="replay" type="button" data-replay aria-controls="impact-stage">Replay</button>
+    <div class="plate-content impact-layout">
+      <nav class="storybar anim-fade" style="--delay:80ms" aria-label="Delivery note R-1842 journey">
+        <span class="receipt-id">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>
+          R-1842
+        </span>
+        <span class="story-track"><span class="story-step active">Document</span><span class="story-step">Interpret</span><span class="story-step">Verify</span><span class="story-step">Act</span></span>
+      </nav>
+
+      <header class="impact-head anim-fade" style="--delay:220ms">
+        <h1 class="display"><strong>12</strong> → 10</h1>
+        <p class="eyebrow">The gap is still on the floor</p>
+      </header>
+
+      <section class="impact-hero" aria-label="Delivery note with three boxes, one missing, and what it costs">
+        <div class="dock">
+          <article class="paper-sheet impact-receipt" aria-label="Delivery note R-1842: twelve expected, ten received">
+            <div class="receipt-meta micro-label"><span>Delivery note R-1842</span><span>Receiving</span></div>
+            <div class="receipt-line"><b>Stainless steel hose 40 cm</b><code>FLEX-AC-040</code></div>
+            <div class="box-run" aria-label="Two boxes present, one box missing">
+              <span class="crate anim-pop" style="--delay:1500ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+              <span class="crate anim-pop" style="--delay:1800ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+              <span class="crate ghost anim-pop" style="--delay:2200ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+            </div>
+            <div class="reconciliation anim-fade" style="--delay:2700ms">
+              <span class="quantity"><b>12</b><span>Expected</span></span>
+              <i class="recon-arrow" aria-hidden="true"></i>
+              <span class="quantity received"><b>10</b><span>Received</span></span>
+            </div>
+            <div class="stamp" aria-label="2 missing">2 missing</div>
+          </article>
+        </div>
+
+        <div class="cost-rail" aria-label="What it costs">
+          <div class="cost anim-fade" style="--delay:3200ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg><b>Stock</b></div>
+          <div class="cost anim-fade" style="--delay:3500ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2M5 5l2 2"/></svg><b>Rework</b></div>
+          <div class="cost anim-fade" style="--delay:3800ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v13H9l-4 3Z"/><path d="M8 8h8M8 12h5"/></svg><b>Claim</b></div>
+          <div class="cost anim-fade" style="--delay:4100ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15 9c-.5-1-1.5-1.5-3-1.5-1.7 0-3 1-3 2.3 0 3.2 6 1.6 6 4.5 0 1.3-1.3 2.2-3 2.2-1.5 0-2.7-.6-3.2-1.6M12 5.5v13"/></svg><b>Loss</b></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="demo-shared.js"></script>
+</body>
+</html>

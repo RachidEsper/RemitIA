@@ -14,7 +14,7 @@ Entrega: **sábado 12:00**. Hoy se prepara todo; mañana solo se filma, se edita
 - [ ] 5 cajas de cartón cerradas: las 3 iguales con stock + 1 mediana + 1 chica. Ver "Utilería" en `guion-maestro.md`.
 - [ ] Lámpara o buena luz de frente.
 
-### Imprimibles (carpeta `demo-video`)
+### Imprimibles (están en `_plans/demo/`)
 - [ ] `remito-a.html` → **2 copias** (protagonista + repuesto).
 - [ ] `remito-b.html` → **1 copia** (remito "no visto", respaldo).
 - [ ] `etiquetas.html` → **3 copias** (las 3 cajas iguales llevan la misma etiqueta del flexible).
@@ -33,7 +33,7 @@ Entrega: **sábado 12:00**. Hoy se prepara todo; mañana solo se filma, se edita
 3. En el Android activá `chrome://flags/#unsafely-treat-insecure-origin-as-secure` con `http://IP-DE-LA-NOTEBOOK:8000`. Reiniciá Chrome.
 4. Probá cada etiqueta con la cámara del Android apenas la pegues.
 5. Ensayo completo cronometrado: foto al remito A → revisión → conteo → reclamo. Anotá cuánto tarda el procesamiento.
-6. Grabá la voz en off (guion abajo): lugar silencioso, cada línea dos veces.
+6. Grabá la voz en off (hoja de grabación: `guion-voz.md`): lugar silencioso, cada bloque dos veces.
 
 ---
 
@@ -66,26 +66,13 @@ Escanear la misma caja N veces vale por N unidades.
 
 ## Guion de edición (cortes, voz y rótulos)
 
-> **Superado por `guion-maestro.md`**: el guion maestro suma la intro con b-roll IA y reajusta el minutado. Las tomas T1–T10 se filman igual que acá. Usá esta tabla solo como referencia del contenido de cada toma.
-
-| # | Tiempo | Qué se ve | Voz en off (inglés) | Rótulo en pantalla |
-|---|---|---|---|---|
-| T1 | 0:00–0:15 | Google sin internet + app READY | "This is RemitIA. Everything you'll see — OCR, a language model, product matching — runs on this laptop with QVAC by Tether. No cloud. Look: no internet, and it still works." | 100% LOCAL · NO CLOUD |
-| T2 | 0:15–0:35 | Manos + remito + foto desde la app | "A truck just arrived at a plumbing supplies store. The clerk photographs the delivery note. The document never leaves the building." | THE DOCUMENT NEVER LEAVES THE WAREHOUSE |
-| T3 | 0:35–0:50 | Pantalla Procesando; salto del contador de segundos (edición honesta) | "QVAC reads it locally: OCR, line extraction, then matching against the store's own catalog." | LOCAL OCR + LOCAL LLM |
-| T4 | 0:50–1:00 | Foto movida → pantalla de rechazo | "And if the photo is bad? RemitIA refuses to guess. It asks for a new shot — it never invents data." | BAD PHOTO? IT REFUSES TO GUESS |
-| T5 | 1:00–1:20 | Revisión; pregunta del Bilbao; toque en "cromado" | "Here's the review. Most lines matched on their own. And when the model is unsure, it says so: one question, two candidates, one tap." | HONEST AI ASKS INSTEAD OF GUESSING |
-| T6 | 1:20–1:40 | Alta de la ducha con `ACC-DUCH-01` | "This product isn't in the catalog at all. The model never invents a SKU — the person creates it, in seconds." | THE MODEL NEVER INVENTS A SKU |
-| T7 | 1:40–2:05 | Cámara escanea cajas; contador sube | "Now the count. The phone camera scans each box, and the model does no math at all. Deterministic code adds the numbers." | LLMs DON'T COUNT. CODE DOES. |
-| T8 | 2:05–2:20 | Modal "¿Ya contaste todo?" → confirmar | "Twelve flexible hoses expected. Ten scanned. The clerk confirms — the decision stays human." | EXPECTED 12 · COUNTED 10 |
-| T9 | 2:20–2:45 | Reclamo con tabla de hechos, scroll lento | "Before the truck leaves, the claim is already written — grounded on the document, the scans, and the differences. Every number comes from code, not from the model." | GROUNDED CLAIM · READY BEFORE THE TRUCK LEAVES |
-| T10 | 2:45–3:00 | Resumen + sello QVAC + reset | "What the AI did, what code did, what the person decided — RemitIA keeps that line visible. Local, honest, and ready for the next truck." | PROCESSED LOCALLY WITH QVAC · NO CLOUD |
+La tabla que vivía acá se movió. Los tiempos, las escenas, la voz y los rótulos viven en `timeline-demo.html` (el mapa del video). El texto para grabar y la lista de rótulos están en `guion-voz.md`. El orden de montaje y el método del premontaje están en `secuencia-clips.md`.
 
 ---
 
 ## Paso a paso — MAÑANA (edición y entrega)
 
-1. Ensamblá los cortes en el orden de la tabla. Exportá 16:9, 1080p; las capturas verticales van centradas.
+1. Reemplazá los huecos del premontaje con las tomas filmadas (método en `secuencia-clips.md`). Las capturas verticales van centradas sobre el lienzo 16:9.
 2. Pegá la voz en off y los rótulos de cada corte.
 3. Mirá el video completo una vez: ¿dura 3:00 o menos? ¿Se entiende sin audio?
 4. Exportá y subí la submission. **Buffer de 30 minutos antes de las 12:00: intocable.**

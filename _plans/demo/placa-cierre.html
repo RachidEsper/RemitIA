@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | We replace the dependency</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .close-layout { --stage-color: var(--human); display: grid; height: 100%; grid-template-rows: auto auto 1fr auto; gap: 1.15cqw; }
+
+    .close-head { display: grid; grid-template-columns: 1fr auto; gap: 3.2cqw; align-items: center; }
+    .close-head h1 { max-width: 38cqw; font-size: 4.5cqw; }
+
+    .dependency-wrap { display: grid; gap: 0.62cqw; justify-items: start; min-width: 25cqw; }
+    .dependency { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1.15cqw; align-items: center; width: 100%; padding: 1.15cqw 1.35cqw; border: 0.12cqw solid #41546a; background: rgba(231, 237, 241, 0.035); }
+    .dependency .icon { width: 3.9cqw; height: 3.9cqw; color: #8ca0b7; }
+    .dependency b { display: block; color: var(--paper); font: 700 1.65cqw/1 var(--display); letter-spacing: -0.025em; text-transform: uppercase; }
+    .dependency span { display: block; margin-top: 0.4cqw; color: #8ca0b7; font: 700 0.66cqw/1.2 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+    .strike { position: absolute; top: 52%; right: 0.55cqw; left: 0.55cqw; height: 0.17cqw; background: var(--bad); transform-origin: left; transform: rotate(-5deg); }
+
+    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.7cqw; align-items: stretch; min-height: 0; }
+    .role-card { display: grid; grid-template-rows: auto 1fr auto; gap: 1cqw; padding: 1.6cqw 1.5cqw 1.35cqw; border-top: 0.32cqw solid var(--tone); background: linear-gradient(180deg, rgba(231, 237, 241, 0.06), rgba(231, 237, 241, 0.012)); }
+    .role-card.for-qvac { --tone: var(--qvac); }
+    .role-card.for-code { --tone: var(--code); }
+    .role-card.for-human { --tone: var(--human); }
+    .role-card .who { color: var(--tone); font: 700 0.82cqw/1 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; }
+    .card-body { display: grid; gap: 0.95cqw; align-content: center; justify-items: start; }
+    .card-body .icon { width: 4.6cqw; height: 4.6cqw; color: var(--tone); }
+    .role-card h2 { margin: 0; color: var(--paper); font: 700 3.5cqw/0.88 var(--display); letter-spacing: -0.04em; text-transform: uppercase; }
+    .role-card p { margin: 0; color: var(--paper-muted); font-size: 1.14cqw; line-height: 1.38; }
+    .equation { display: block; margin-bottom: 0.55cqw; color: var(--code); font: 700 1.85cqw/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .limit { display: flex; gap: 0.55cqw; align-items: center; padding-top: 0.85cqw; border-top: 0.1cqw dashed #47607a; color: #8ca0b7; font: 700 0.68cqw/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .limit .icon { width: 1.25cqw; height: 1.25cqw; color: var(--bad); }
+
+    .close-foot { display: flex; align-items: end; justify-content: space-between; gap: 2cqw; padding-top: 0.75cqw; border-top: 0.16cqw solid #6d8195; }
+    .close-brand { font: 700 3.2cqw/0.82 var(--display); letter-spacing: -0.055em; }
+    .close-brand b { color: var(--qvac); }
+    .close-note { padding-bottom: 0.3cqw; color: #8ca0b7; font: 700 0.7cqw/1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; }
+
+    .has-js .strike { transform: rotate(-5deg) scaleX(0); }
+    .has-js .plate-stage.is-playing .strike { animation: strike-out 520ms cubic-bezier(0.2, 0.72, 0.2, 1) 1700ms forwards; }
+    .has-js .plate-stage.is-playing .dependency { animation: dim-out 520ms ease 1900ms forwards; }
+    .has-js .role-card { opacity: 0; transform: translateY(2.4cqw); }
+    .has-js .plate-stage.is-playing .role-card.for-qvac { animation: card-rise 520ms cubic-bezier(0.2, 0.72, 0.2, 1) 2900ms forwards; }
+    .has-js .plate-stage.is-playing .role-card.for-code { animation: card-rise 520ms cubic-bezier(0.2, 0.72, 0.2, 1) 4100ms forwards; }
+    .has-js .plate-stage.is-playing .role-card.for-human { animation: card-rise 520ms cubic-bezier(0.2, 0.72, 0.2, 1) 5300ms forwards; }
+    @keyframes strike-out { to { transform: rotate(-5deg) scaleX(1); } }
+    @keyframes dim-out { to { opacity: 0.62; } }
+    @keyframes card-rise { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="demo-plate">
+  <main class="plate-stage" id="cierre-stage" data-animated>
+    <button class="replay" type="button" data-replay aria-controls="cierre-stage">Replay</button>
+    <div class="plate-content close-layout">
+      <nav class="storybar anim-fade" style="--delay:80ms" aria-label="Delivery note R-1842 journey">
+        <span class="receipt-id"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>R-1842</span>
+        <span class="story-track"><span class="story-step">Document</span><span class="story-step">Interpret</span><span class="story-step">Verify</span><span class="story-step active">Act</span></span>
+      </nav>
+
+      <header class="close-head">
+        <h1 class="display anim-fade" style="--delay:220ms">We do not replace people</h1>
+        <div class="dependency-wrap anim-enter" style="--delay:900ms">
+          <span class="micro-label">What we replace</span>
+          <div class="dependency" aria-label="The single-expert dependency, struck out">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="8.5" r="3.4"/><path d="M4 20a7 7 0 0 1 14 0"/><path d="m18.6 3.2.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-.9-1.7.9.4-1.9-1.4-1.3 1.9-.2Z"/></svg>
+            <div><b>One expert</b><span>Single point of knowledge</span></div>
+            <i class="strike" aria-hidden="true"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="roles" aria-label="QVAC interprets, code computes, and the person decides">
+        <article class="role-card for-qvac">
+          <span class="who">QVAC</span>
+          <div class="card-body">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <h2>Interprets</h2>
+            <p>Reads the supplier language and proposes a SKU from the closed catalog.</p>
+          </div>
+          <div class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m7.5 16.5 9-9"/></svg>Does not count</div>
+        </article>
+
+        <article class="role-card for-code">
+          <span class="who">Code</span>
+          <div class="card-body">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg>
+            <h2>Computes</h2>
+            <p><span class="equation">12 &minus; 10 = 2</span>Counts every scan, computes the difference, owns the state.</p>
+          </div>
+          <div class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m7.5 16.5 9-9"/></svg>Does not guess</div>
+        </article>
+
+        <article class="role-card for-human">
+          <span class="who">Person</span>
+          <div class="card-body">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6.5 7H10c-2 0-3.5-1-4.5-2.6L3.8 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16"/></svg>
+            <h2>Decides</h2>
+            <p>Confirms the count, resolves the doubt, and sends the claim.</p>
+          </div>
+          <div class="limit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m7.5 16.5 9-9"/></svg>Does not memorize</div>
+        </article>
+      </section>
+
+      <footer class="close-foot anim-fade" style="--delay:6400ms">
+        <div class="close-brand">Remit<b>IA</b></div>
+        <span class="close-note">Runs on your hardware &middot; QVAC technology by Tether</span>
+      </footer>
+    </div>
+  </main>
+  <script src="demo-shared.js"></script>
+</body>
+</html>

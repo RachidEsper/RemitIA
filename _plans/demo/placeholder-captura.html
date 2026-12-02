@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Captura real pendiente</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .placeholder-stage { background: var(--ledger); }
+    .placeholder-layout { display: grid; height: 100%; grid-template-rows: auto 1fr auto; gap: 2cqw; }
+    .pending-banner { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.2cqw; border-bottom: 0.22cqw solid var(--human); }
+    .pending-banner h1 { margin: 0; color: var(--human); font-family: var(--display); font-size: 2.8cqw; letter-spacing: 0.02em; text-transform: uppercase; }
+    .slot-code { color: var(--paper); font: 700 1cqw/1 var(--mono); letter-spacing: 0.1em; }
+    .placeholder-main { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 3cqw; align-items: center; }
+    .empty-frame { position: relative; display: grid; min-height: 25cqw; place-items: center; border: 0.18cqw dashed #7890aa; background: rgba(231, 237, 241, 0.025); color: #91a4b9; text-align: center; }
+    .empty-frame::before,
+    .empty-frame::after { position: absolute; width: 3.4cqw; height: 3.4cqw; border: solid var(--human); content: ""; }
+    .empty-frame::before { top: 1cqw; left: 1cqw; border-width: 0.18cqw 0 0 0.18cqw; }
+    .empty-frame::after { right: 1cqw; bottom: 1cqw; border-width: 0 0.18cqw 0.18cqw 0; }
+    .empty-frame strong { display: block; margin-bottom: 0.75cqw; color: var(--paper); font-family: var(--display); font-size: 2.2cqw; text-transform: uppercase; }
+    .empty-frame span { max-width: 20cqw; font-size: 1cqw; line-height: 1.4; }
+    .requirements { display: grid; gap: 1.3cqw; }
+    .requirements h2 { margin: 0; font-family: var(--display); font-size: 3.65cqw; line-height: 0.95; text-transform: uppercase; }
+    .requirement { padding: 1cqw 1.2cqw; border-left: 0.24cqw solid var(--qvac); background: var(--ledger-soft); }
+    .requirement.gate { border-left-color: var(--code); }
+    .requirement p { margin: 0.4cqw 0 0; color: var(--paper); font-size: 1.02cqw; line-height: 1.35; }
+    .placeholder-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 1.2cqw; }
+    .never { color: var(--human); font: 700 0.9cqw/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .responsibility { display: inline-flex; padding: 0.55cqw 0.8cqw; border: 0.1cqw solid currentColor; font: 700 0.82cqw/1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; }
+    .responsibility.qvac { color: var(--qvac); }
+    .responsibility.codigo { color: var(--code); }
+    .responsibility.persona { color: var(--human); }
+  </style>
+</head>
+<body class="demo-plate">
+  <main class="plate-stage placeholder-stage">
+    <div class="plate-content placeholder-layout">
+      <header class="pending-banner">
+        <h1>Captura real pendiente</h1>
+        <code class="slot-code" id="slot-name">slot-no-definido</code>
+      </header>
+
+      <section class="placeholder-main">
+        <div class="empty-frame" aria-label="No hay una captura real cargada">
+          <div><strong>Sin imagen</strong><span>Este espacio no simula la interfaz ni el resultado.</span></div>
+        </div>
+        <div class="requirements">
+          <div>
+            <p class="eyebrow">Evidencia que debe filmarse</p>
+            <h2 id="capture-title">Definir la captura real</h2>
+          </div>
+          <div class="requirement">
+            <p class="micro-label">Toma requerida</p>
+            <p id="capture-evidence">Abrí este placeholder con un slot válido desde el timeline.</p>
+          </div>
+          <div class="requirement gate">
+            <p class="micro-label">Gate obligatorio</p>
+            <p id="capture-gate">No reemplazar este cuadro hasta tener evidencia real verificable.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="placeholder-footer">
+        <strong class="never">No usar screenshot ficticio · este cuadro no cuenta como evidencia</strong>
+        <span class="responsibility persona" id="responsibility">Responsabilidad: persona</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var slots = {
+        "ready-offline": {
+          title: "QVAC listo con la red externa desconectada",
+          evidence: "Estado ready, modelos QVAC cargados y señal visible de trabajo local en la misma toma.",
+          gate: "Modo estricto activo; sin proveedor fake; la recepción puede comenzar offline.",
+          responsibility: "qvac"
+        },
+        "foto-remito": {
+          title: "Foto nueva de un remito real",
+          evidence: "Papel físico, captura desde la app y carga del JPG o PNG sin usar un PDF preparado.",
+          gate: "La foto de esa corrida entra al pipeline real y el documento no contiene datos sensibles.",
+          responsibility: "persona"
+        },
+        "ocr-evidencia": {
+          title: "OCR local con texto fuente conservado",
+          evidence: "Resultado OCR, renglones estructurados y vínculo visible con el texto original.",
+          gate: "QVAC real; evidencia de la misma foto; salida válida o incertidumbre explícita.",
+          responsibility: "qvac"
+        },
+        "match-directo": {
+          title: "Match directo dentro del catálogo cerrado",
+          evidence: "Un renglón resuelto contra un SKU real suministrado por FastAPI.",
+          gate: "El SKU existe en demo-data/catalog.json y ninguna salida fuera de whitelist cruza la API.",
+          responsibility: "qvac"
+        },
+        "duda-explicita": {
+          title: "Duda explícita con candidatos reales",
+          evidence: "Pregunta concreta, opciones del catálogo y selección humana visible.",
+          gate: "QVAC no inventa candidato; FastAPI puede degradar el match; la persona decide.",
+          responsibility: "qvac"
+        },
+        "alta-humana": {
+          title: "Alta de SKU mediante acción humana",
+          evidence: "Línea sin candidato, formulario explícito y evento de producto creado.",
+          gate: "ACC-DUCH-01 aparece solo después de la confirmación humana y queda registrado.",
+          responsibility: "persona"
+        },
+        "conteo": {
+          title: "Conteo respaldado por eventos",
+          evidence: "Lecturas físicas y cantidades que suben con cada evento aceptado por FastAPI.",
+          gate: "El backend suma; no hay aritmética del modelo ni duplicados por el mismo evento.",
+          responsibility: "codigo"
+        },
+        "faltante": {
+          title: "Doce esperados, diez recibidos, faltan dos",
+          evidence: "Resumen final con cantidades esperadas, recibidas y diferencia calculada.",
+          gate: "Los tres números provienen del snapshot congelado por FastAPI.",
+          responsibility: "codigo"
+        },
+        "reclamo-grounded": {
+          title: "Borrador de reclamo grounded",
+          evidence: "Prosa QVAC junto a la tabla de hechos producida desde el snapshot validado.",
+          gate: "Estado borrador; hechos y cantidades validados por código; revisión humana antes de usarlo.",
+          responsibility: "qvac"
+        },
+        "resumen-reset": {
+          title: "Resumen de responsabilidades y reset",
+          evidence: "Qué hizo QVAC, qué hizo el código, qué decidió la persona y nueva recepción limpia.",
+          gate: "La corrida puede cerrarse, resetearse y repetirse sin presentar el placeholder como prueba.",
+          responsibility: "codigo"
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var requestedSlot = params.get("slot") || "slot-no-definido";
+      var safeSlot = /^[a-z0-9-]{1,48}$/.test(requestedSlot) ? requestedSlot : "slot-no-definido";
+      var defaults = slots[safeSlot] || {
+        title: "Definir la captura real",
+        evidence: "Abrí este placeholder con un slot válido desde el timeline.",
+        gate: "No reemplazar este cuadro hasta tener evidencia real verificable.",
+        responsibility: "persona"
+      };
+
+      function clean(value, fallback, maxLength) {
+        if (!value) return fallback;
+        var normalized = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+        return normalized ? normalized.slice(0, maxLength) : fallback;
+      }
+
+      var responsibilityParam = params.get("responsibility");
+      var responsibility = /^(qvac|codigo|persona)$/.test(responsibilityParam || "")
+        ? responsibilityParam
+        : defaults.responsibility;
+      var responsibilityLabels = { qvac: "QVAC", codigo: "código", persona: "persona" };
+
+      document.getElementById("slot-name").textContent = safeSlot;
+      document.getElementById("capture-title").textContent = clean(params.get("title"), defaults.title, 90);
+      document.getElementById("capture-evidence").textContent = defaults.evidence;
+      document.getElementById("capture-gate").textContent = clean(params.get("gate"), defaults.gate, 240);
+
+      var responsibilityNode = document.getElementById("responsibility");
+      responsibilityNode.className = "responsibility " + responsibility;
+      responsibilityNode.textContent = "Responsabilidad: " + responsibilityLabels[responsibility];
+      document.title = "RemitIA | Pendiente: " + safeSlot;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Closed catalog</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .mapping-layout { --stage-color: var(--qvac); display: grid; height: 100%; grid-template-rows: auto auto 1fr; gap: 1.25cqw; }
+    .mapping-head { display: flex; align-items: end; justify-content: space-between; }
+    .mapping-head h1 { font-size: 4.2cqw; }
+    .mapping-head .role { margin-bottom: 0.25cqw; }
+    .mapping-path { position: relative; display: grid; grid-template-columns: 0.86fr 0.3fr 1.15fr; gap: 1.4cqw; align-items: center; min-height: 0; }
+    .source-receipt { min-height: 30cqw; padding: 1.4cqw 1.4cqw 1.4cqw 1.8cqw; transform: rotate(-1deg); }
+    .source-receipt::before { position: absolute; top: 0.9cqw; bottom: 0.9cqw; left: 0.5cqw; width: 0.45cqw; background: repeating-linear-gradient(180deg, #8fa0b0 0 0.12cqw, transparent 0.12cqw 0.7cqw); content: ""; }
+    .source-top { display: flex; justify-content: space-between; color: #52657a; }
+    .source-row { position: relative; margin-top: 1.3cqw; padding: 1.1cqw 0.7cqw; border-block: 0.1cqw dashed rgba(11, 22, 40, 0.26); }
+    .source-row + .source-row { margin-top: 2.1cqw; }
+    .source-row b { display: block; font: 700 1.15cqw/1.1 var(--mono); }
+    .source-row span { display: block; margin-top: 0.5cqw; color: #687b8e; font: 700 0.64cqw/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .source-row .icon { position: absolute; top: 0.8cqw; right: 0.4cqw; width: 2cqw; height: 2cqw; color: #687b8e; }
+    .transit { position: relative; align-self: stretch; }
+    .transit::before,
+    .transit::after { position: absolute; right: -1cqw; left: -1cqw; height: 0.14cqw; background: var(--qvac); content: ""; transform-origin: left; }
+    .transit::before { top: 36%; }
+    .transit::after { top: 64%; }
+    .transit b { position: absolute; top: 49%; left: 50%; display: grid; width: 2.4cqw; height: 2.4cqw; place-items: center; border: 0.14cqw solid var(--qvac); border-radius: 50%; color: var(--qvac); font: 700 1.25cqw/1 var(--mono); transform: translate(-50%, -50%); }
+    .catalog { position: relative; min-height: 32cqw; padding: 1.35cqw 1.5cqw 1.3cqw 2.2cqw; border-left: 0.65cqw solid #8aa0b5; background: var(--paper); color: var(--ledger); box-shadow: 0.6cqw 0.6cqw 0 rgba(45, 212, 232, 0.14); }
+    .catalog::before { position: absolute; top: 1cqw; bottom: 1cqw; left: 0.75cqw; border-left: 0.1cqw dashed #8397aa; content: ""; }
+    .catalog-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.75cqw; border-bottom: 0.12cqw solid #a5b3bf; }
+    .catalog-head b { font: 700 1.35cqw/1 var(--display); text-transform: uppercase; }
+    .catalog-head .icon { width: 2.6cqw; height: 2.6cqw; color: #0d6b75; }
+    .catalog-zone { position: relative; min-height: 11.1cqw; padding-top: 1.05cqw; border-bottom: 0.1cqw dashed #aab7c2; }
+    .result-label { color: #52657a; font: 700 0.62cqw/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .travel-direct { display: flex; gap: 0.7cqw; align-items: center; margin-top: 0.72cqw; color: #1c694f; }
+    .travel-direct code { padding: 0.62cqw 0.7cqw; border: 0.14cqw solid var(--code); font: 700 0.84cqw/1 var(--mono); }
+    .travel-direct .icon { width: 2.1cqw; height: 2.1cqw; }
+    .ambiguous-zone { min-height: 13.1cqw; padding-top: 1cqw; }
+    .ambiguous-title { display: flex; gap: 0.7cqw; align-items: center; }
+    .ambiguous-title code { color: #0d6b75; font: 700 0.82cqw/1 var(--mono); }
+    .ambiguous-title .icon { width: 2.1cqw; height: 2.1cqw; color: #966c05; }
+    .fork { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8cqw; margin-top: 1.1cqw; padding-top: 1.2cqw; }
+    .fork::before { position: absolute; top: 0; left: 25%; width: 50%; border-top: 0.14cqw solid #966c05; content: ""; }
+    .option { position: relative; padding: 0.7cqw; border: 0.12cqw solid #8b9aaa; font: 700 0.72cqw/1.15 var(--mono); }
+    .option::before { position: absolute; top: -1.25cqw; left: 50%; height: 1.2cqw; border-left: 0.14cqw solid #966c05; content: ""; }
+    .option.selected { border-color: #966c05; background: rgba(255, 200, 87, 0.22); }
+    .option small { display: block; margin-top: 0.38cqw; color: #687b8e; font-size: 0.6cqw; }
+    .human-touch { position: absolute; right: 1.2cqw; bottom: 0.7cqw; color: #966c05; }
+    .human-touch .icon { width: 3.3cqw; height: 3.3cqw; }
+    .human-created { position: absolute; right: 1.1cqw; bottom: -1.05cqw; display: flex; gap: 0.7cqw; align-items: center; padding: 0.62cqw 0.8cqw; border: 0.12cqw solid var(--human); background: var(--ledger); color: var(--human); font: 700 0.65cqw/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
+    .human-created .icon { width: 1.7cqw; height: 1.7cqw; }
+    .human-created code { color: var(--paper); }
+    .has-js .transit::before,
+    .has-js .transit::after { transform: scaleX(0); }
+    .has-js .plate-stage.is-playing .transit::before { animation: map-line 850ms ease 900ms forwards; }
+    .has-js .plate-stage.is-playing .transit::after { animation: map-line 850ms ease 2500ms forwards; }
+    .has-js .travel-direct { opacity: 0; transform: translateX(-30cqw); }
+    .has-js .plate-stage.is-playing .travel-direct { animation: map-chip 1050ms cubic-bezier(0.2, 0.72, 0.2, 1) 1250ms forwards; }
+    .has-js .ambiguous-title { opacity: 0; transform: translateX(-30cqw); }
+    .has-js .plate-stage.is-playing .ambiguous-title { animation: map-chip 1050ms cubic-bezier(0.2, 0.72, 0.2, 1) 2850ms forwards; }
+    .has-js .fork { opacity: 0; }
+    .has-js .plate-stage.is-playing .fork { animation: map-fork 500ms ease 3900ms forwards; }
+    .has-js .human-touch { opacity: 0; transform: translate(1.5cqw, 2.8cqw); }
+    .has-js .plate-stage.is-playing .human-touch { animation: human-select 620ms ease 4400ms forwards; }
+    @keyframes map-line { to { transform: scaleX(1); } }
+    @keyframes map-chip { to { opacity: 1; transform: translateX(0); } }
+    @keyframes map-fork { to { opacity: 1; } }
+    @keyframes human-select { to { opacity: 1; transform: translate(0, 0); } }
+    @media (prefers-reduced-motion: reduce) { .has-js .transit::before, .has-js .transit::after { transform: none; } }
+  </style>
+</head>
+<body class="demo-plate">
+  <main class="plate-stage" id="mapping-stage" data-animated>
+    <button class="replay" type="button" data-replay aria-controls="mapping-stage">Replay</button>
+    <div class="plate-content mapping-layout">
+      <nav class="storybar anim-fade" style="--delay:80ms" aria-label="Delivery note R-1842 journey">
+        <span class="receipt-id"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>R-1842</span>
+        <span class="story-track"><span class="story-step">Document</span><span class="story-step active">Interpret</span><span class="story-step">Verify</span><span class="story-step">Act</span></span>
+      </nav>
+
+      <header class="mapping-head anim-fade" style="--delay:180ms">
+        <h1 class="display">Closed catalog</h1>
+        <span class="role role-qvac">Supplied SKUs only</span>
+      </header>
+
+      <section class="mapping-path" aria-label="Two delivery note lines travel to a closed catalog; one matches, the other needs a human decision">
+        <article class="paper-sheet source-receipt anim-enter" style="--delay:350ms">
+          <div class="source-top micro-label"><span>R-1842</span><span>Supplier</span></div>
+          <div class="source-row"><b>SS HOSE 40</b><span>Direct line</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7Z"/><path d="M10 8h4M10 12h4M10 16h3"/></svg></div>
+          <div class="source-row"><b>SINK MIXER BILB C?</b><span>Ambiguous line</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.7 9a2.5 2.5 0 1 1 3.2 2.4c-.9.3-.9 1-.9 1.6M12 16.5h.01"/></svg></div>
+        </article>
+
+        <div class="transit" aria-hidden="true"><b>QV</b></div>
+
+        <article class="catalog anim-fade" style="--delay:650ms">
+          <header class="catalog-head"><b>demo-main catalog</b><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M7 4v16M10 8h6M10 12h6"/></svg></header>
+          <div class="catalog-zone">
+            <span class="result-label">Direct match</span>
+            <div class="travel-direct"><code>FLEX-AC-040</code><svg class="icon" viewBox="0 0 24 24" aria-label="Validated"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg></div>
+          </div>
+          <div class="ambiguous-zone">
+            <div class="ambiguous-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.7 9a2.5 2.5 0 1 1 3.2 2.4c-.9.3-.9 1-.9 1.6M12 16.5h.01"/></svg><code>Chrome or black?</code></div>
+            <div class="fork">
+              <div class="option selected">Chrome<small>PEI-BIL-MC-CR</small></div>
+              <div class="option">Black<small>PEI-BIL-MC-NE</small></div>
+            </div>
+            <div class="human-touch"><svg class="icon" viewBox="0 0 24 24" aria-label="Human choice"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6.5 7H10c-2 0-3.5-1-4.5-2.6L3.8 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16"/></svg></div>
+          </div>
+          <div class="human-created anim-fade" style="--delay:5200ms"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6.5 7H10c-2 0-3.5-1-4.5-2.6L3.8 15.6a1.6 1.6 0 0 1 2.6-1.8L9 16"/></svg>Human-created <code>ACC-DUCH-01</code></div>
+        </article>
+      </section>
+    </div>
+  </main>
+  <script src="demo-shared.js"></script>
+</body>
+</html>

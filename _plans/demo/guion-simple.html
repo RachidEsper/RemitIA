@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Voice-over script</title>
+  <style>
+    :root {
+      --fondo: #060d1a;
+      --texto: #f3f7fc;
+      --acento: #38bdf8;
+      --gris: #9fb3cc;
+      --apagado: #45607f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      color-scheme: dark;
+      background: var(--fondo);
+    }
+
+    body {
+      margin: 0;
+      padding: 56px 24px 120px;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: "Segoe UI", system-ui, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .hoja {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 64px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #16243a;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--texto);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--gris);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    header b {
+      color: var(--acento);
+      font-weight: 600;
+    }
+
+    .bloque {
+      margin: 0 0 72px;
+    }
+
+    .marca {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tiempo {
+      color: var(--acento);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dur {
+      color: var(--apagado);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .voz {
+      max-width: 60ch;
+      margin: 0;
+      color: var(--texto);
+      font-size: 1.5rem;
+      line-height: 1.62;
+      font-weight: 400;
+      letter-spacing: 0.002em;
+    }
+
+    .voz.sin-voz {
+      color: var(--apagado);
+      font-size: 1.15rem;
+      font-style: italic;
+    }
+
+    .fondo {
+      max-width: 60ch;
+      margin: 16px 0 0;
+      color: var(--gris);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .audio {
+      margin: 7px 0 0;
+      color: var(--apagado);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    footer {
+      max-width: 60ch;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #16243a;
+      color: var(--apagado);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 36px 18px 80px; }
+      .voz { font-size: 1.25rem; }
+      .bloque { margin-bottom: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hoja">
+    <header>
+      <h1>RemitIA &middot; voice-over</h1>
+      <p>Thirteen blocks, <b>exactly 180 seconds</b>. Read only the large text. In parentheses, what is on screen while you speak.</p>
+    </header>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">0:00 &ndash; 0:15</span><span class="dur">15 s</span></p>
+      <p class="voz">A delivery note received badly does not end on paper. It ends in wrong stock, hours of rework, weak claims, and money the business absorbs. Two units are missing here. And there is still time to claim them.</p>
+      <p class="fondo">(animated slide: the 12 / 10 reconciliation and what it costs)</p>
+      <p class="audio">vo-01</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">0:15 &ndash; 0:33</span><span class="dur">18 s</span></p>
+      <p class="voz">In this warehouse, receiving goods depends on one person: the one who knows every supplier, every abbreviation, and every SKU by heart. When that person is out, the new hire stops. When that person is in, they have to drop another task to help.</p>
+      <p class="fondo">(b-roll: the new hire stalled over a delivery note; the veteran leaves another task to help. No screens, no app.)</p>
+      <p class="audio">vo-02</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">0:33 &ndash; 0:48</span><span class="dur">15 s</span></p>
+      <p class="voz">Every doubt delays receiving. Every error contaminates stock. And when the missing units surface days later, the truck is gone, the evidence is gone, and the claim can become unclaimable.</p>
+      <p class="fondo">(b-roll: paper, boxes, and a truck pulling away; cuts to incomplete evidence halfway through the block)</p>
+      <p class="audio">vo-03</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">0:48 &ndash; 1:00</span><span class="dur">12 s</span></p>
+      <p class="voz">That is why we built RemitIA: a local agent that turns any delivery note into guided receiving, so a new hire can work with a veteran&rsquo;s judgment.</p>
+      <p class="fondo">(animated slide: RemitIA title and the photograph &rarr; interpret &rarr; verify &rarr; claim sequence)</p>
+      <p class="audio">vo-04</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">1:00 &ndash; 1:14</span><span class="dur">14 s</span></p>
+      <p class="voz">The intelligence runs on the warehouse laptop with QVAC. No cloud, no API keys, and no commercial documents leaving the business. Even with no internet, receiving goes on.</p>
+      <p class="fondo">(live capture: ready state, models loaded, external network disconnected)</p>
+      <p class="audio">vo-05</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">1:14 &ndash; 1:30</span><span class="dur">16 s</span></p>
+      <p class="voz">This is a fresh photo of a real delivery note, not a prepared PDF. QVAC runs OCR locally, structures every line, and keeps the original text that backs the result.</p>
+      <p class="fondo">(live capture: the paper document, the photo taken in the app, then the OCR lines; the shot changes halfway through)</p>
+      <p class="audio">vo-06</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">1:30 &ndash; 1:46</span><span class="dur">16 s</span></p>
+      <p class="voz">Then it interprets the supplier&rsquo;s language and maps it to the internal catalog. But it works under strict limits: it can only choose among the SKUs FastAPI supplied.</p>
+      <p class="fondo">(animated slide: SKU mapping, intercut with the live capture of a direct match)</p>
+      <p class="audio">vo-07</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">1:46 &ndash; 2:00</span><span class="dur">14 s</span></p>
+      <p class="voz">When the information is not enough, RemitIA does not guess. It states the doubt, shows the candidates, and asks for one concrete decision. Speed is never bought with a hallucination.</p>
+      <p class="fondo">(live capture: the &ldquo;chrome or black?&rdquo; question, the candidates, and the person&rsquo;s tap)</p>
+      <p class="audio">vo-08</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">2:00 &ndash; 2:11</span><span class="dur">11 s</span></p>
+      <p class="voz">And when the product is not in the catalog, the model does not invent it either. The person assigns it or creates it through an explicit action that is logged.</p>
+      <p class="fondo">(live capture: a line with no candidate, the human-created SKU, and the new SKU only after confirmation)</p>
+      <p class="audio">vo-09</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">2:11 &ndash; 2:27</span><span class="dur">16 s</span></p>
+      <p class="voz">Now we count what arrived. Every scan raises an event, and FastAPI adds it up and recomputes. The AI interprets language; it does not decide quantities, does not compute differences, and does not touch stock on its own.</p>
+      <p class="fondo">(live capture: physical barcode scans and the counter going up; the flow slide is intercut)</p>
+      <p class="audio">vo-10</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">2:27 &ndash; 2:40</span><span class="dur">13 s</span></p>
+      <p class="voz">The delivery note expected twelve hoses. Ten arrived. The gap shows up while the boxes, the driver, and the evidence are still on the floor.</p>
+      <p class="fondo">(live capture: the 12 / 10 / 2 missing summary, with a short cut to the boxes and the delivery note still on site)</p>
+      <p class="audio">vo-11</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">2:40 &ndash; 2:52</span><span class="dur">12 s</span></p>
+      <p class="voz">QVAC drafts the claim. But every product, every quantity, and every difference comes from the snapshot that code validated. The person reviews and confirms before it is sent.</p>
+      <p class="fondo">(live capture: the claim draft with its facts table, intercut with the final animated slide)</p>
+      <p class="audio">vo-12</p>
+    </section>
+
+    <section class="bloque">
+      <p class="marca"><span class="tiempo">2:52 &ndash; 3:00</span><span class="dur">8 s</span></p>
+      <p class="voz">RemitIA does not replace people. It replaces depending on one expert for this task. QVAC interprets. Code computes. The person decides.</p>
+      <p class="fondo">(final animated slide: who does what; then the live capture of the reset and a new receiving run)</p>
+      <p class="audio">vo-13</p>
+    </section>
+
+    <footer>
+      Thirteen blocks, all with voice. 15 + 18 + 15 + 12 + 14 + 16 + 16 + 14 + 11 + 16 + 13 + 12 + 8 = 180 s.
+    </footer>
+  </main>
+</body>
+</html>

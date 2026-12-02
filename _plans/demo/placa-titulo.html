@@ -1,64 +1,117 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>RemitIA — placa de título (grabar en pantalla completa)</title>
-<style>
-	* { margin: 0; box-sizing: border-box; }
-	html, body { height: 100%; }
-	body {
-		background: #060d1a;
-		font-family: "Segoe UI", system-ui, Arial, sans-serif;
-		overflow: hidden; cursor: none;
-	}
-	.stage {
-		position: relative; height: 100%;
-		display: flex; flex-direction: column; align-items: center; justify-content: center;
-		gap: 2.2vh;
-		background: radial-gradient(ellipse 80% 60% at 50% 42%, #0c1e38 0%, #060d1a 70%);
-	}
-	.logo {
-		font-size: 11vw; font-weight: 700; letter-spacing: -0.02em;
-		color: #f3f7fc; line-height: 1;
-		opacity: 0; transform: translateY(3vh) scale(0.97);
-	}
-	.logo b { color: #38bdf8; font-weight: 700; }
-	.tagline {
-		font-size: 2.6vw; font-weight: 400; color: #9fb3cc; letter-spacing: 0.02em;
-		opacity: 0; transform: translateY(2vh);
-	}
-	.chip {
-		margin-top: 1.5vh; padding: 1.1vh 1.8vw;
-		border: 1px solid #1e3a5c; border-radius: 99px;
-		font-size: 1.5vw; font-weight: 600; letter-spacing: 0.22em;
-		color: #38bdf8; text-transform: uppercase;
-		opacity: 0; transform: translateY(2vh);
-	}
-	.playing .logo    { animation: rise 1.1s cubic-bezier(.2,.7,.2,1) 0.3s forwards; }
-	.playing .tagline { animation: rise 1.0s cubic-bezier(.2,.7,.2,1) 1.1s forwards; }
-	.playing .chip    { animation: rise 1.0s cubic-bezier(.2,.7,.2,1) 1.8s forwards; }
-	@keyframes rise { to { opacity: 1; transform: translateY(0) scale(1); } }
-	.hint {
-		position: fixed; inset: auto 0 4vh 0; text-align: center;
-		font-size: 1.2vw; color: #45607f; cursor: default;
-	}
-	.playing .hint { display: none; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RemitIA | Guided receiving with local AI</title>
+  <link rel="stylesheet" href="demo-shared.css">
+  <style>
+    .title-layout { --stage-color: var(--qvac); display: grid; height: 100%; grid-template-rows: auto auto 1fr auto; gap: 1.25cqw; }
+    .title-head { display: flex; align-items: end; justify-content: space-between; gap: 2cqw; }
+    .brand { font: 700 5.6cqw/0.82 var(--display); letter-spacing: -0.055em; }
+    .brand b { color: var(--qvac); }
+    .title-head h1 { max-width: 31cqw; font-size: 2.3cqw; text-align: right; }
+    .solution-flow { position: relative; display: grid; grid-template-columns: 0.82fr 1.15fr 0.9fr; gap: 5.3cqw; align-items: center; min-height: 0; }
+    .data-lane { position: absolute; z-index: -1; top: 51%; right: 13cqw; left: 12cqw; height: 0.16cqw; background: #3a536c; }
+    .data-lane::after { position: absolute; inset: -0.28cqw auto auto 49%; width: 0.72cqw; height: 0.72cqw; border: 0.15cqw solid var(--qvac); background: var(--ledger); content: ""; transform: rotate(45deg); }
+    .station-label { display: block; margin-bottom: 0.75cqw; color: var(--owner); font: 700 0.72cqw/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+    .capture { --owner: var(--human); position: relative; display: grid; min-height: 23cqw; place-items: center; }
+    .camera-frame { position: relative; display: grid; width: 15.5cqw; height: 11.5cqw; place-items: center; border: 0.18cqw solid var(--human); color: var(--human); }
+    .camera-frame > .icon { width: 5.5cqw; height: 5.5cqw; }
+    .camera-frame::before,
+    .camera-frame::after { position: absolute; width: 2.2cqw; height: 2.2cqw; border: solid var(--paper); content: ""; }
+    .camera-frame::before { top: -0.6cqw; left: -0.6cqw; border-width: 0.15cqw 0 0 0.15cqw; }
+    .camera-frame::after { right: -0.6cqw; bottom: -0.6cqw; border-width: 0 0.15cqw 0.15cqw 0; }
+    .photo-slip { position: absolute; left: 1.3cqw; bottom: -5.1cqw; width: 9.4cqw; padding: 0.65cqw 0.7cqw; transform: rotate(-4deg); }
+    .photo-slip strong { display: block; font: 700 0.8cqw/1 var(--mono); }
+    .photo-slip i { display: block; height: 0.12cqw; margin-top: 0.45cqw; background: #8295a8; }
+    .local { --owner: var(--qvac); }
+    .laptop { position: relative; min-height: 23.5cqw; padding: 1.2cqw 1.3cqw 2.6cqw; border: 0.22cqw solid var(--qvac); border-radius: 0.45cqw 0.45cqw 0 0; background: #071120; }
+    .laptop::after { position: absolute; right: -1.3cqw; bottom: -1.35cqw; left: -1.3cqw; height: 1.25cqw; border-radius: 0 0 1cqw 1cqw; background: var(--paper); content: ""; }
+    .local-top { display: flex; align-items: center; justify-content: space-between; }
+    .local-top b { color: var(--qvac); font: 700 1.15cqw/1 var(--mono); letter-spacing: 0.08em; }
+    .local-top .icon { width: 2cqw; height: 2cqw; color: var(--qvac); }
+    .ocr-sheet { margin-top: 1.25cqw; padding: 1.1cqw; background: var(--paper); color: var(--ledger); transform: rotate(0.6deg); }
+    .ocr-sheet span { display: block; height: 0.16cqw; margin: 0.78cqw 0; background: #8fa0b0; }
+    .ocr-sheet span:nth-child(2) { height: 1.65cqw; margin-inline: -0.4cqw; padding: 0.35cqw 0.4cqw; background: rgba(45, 212, 232, 0.25); color: #0d6b75; font: 700 0.72cqw/1 var(--mono); }
+    .offline { position: absolute; right: 1.25cqw; bottom: 0.8cqw; color: var(--qvac); font: 700 0.72cqw/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .guided { --owner: var(--human); }
+    .guided-sheet { min-height: 22cqw; padding: 1.35cqw; transform: rotate(1deg); }
+    .guided-sheet .icon { width: 3.4cqw; height: 3.4cqw; color: #966c05; }
+    .guided-sheet h2 { margin: 0.85cqw 0 1.3cqw; font: 700 2.1cqw/0.95 var(--display); text-transform: uppercase; }
+    .check-row { position: relative; display: flex; gap: 0.65cqw; align-items: center; padding: 0.72cqw 0 0.72cqw 1.8cqw; border-top: 0.1cqw dashed rgba(11, 22, 40, 0.25); font: 700 0.74cqw/1 var(--mono); text-transform: uppercase; }
+    .check-row::before { position: absolute; left: 0; width: 1.15cqw; height: 1.15cqw; border: 0.12cqw solid #64788c; content: ""; }
+    .check-row::after { position: absolute; left: 0.3cqw; width: 0.55cqw; height: 0.28cqw; border-bottom: 0.12cqw solid #234d40; border-left: 0.12cqw solid #234d40; content: ""; transform: rotate(-45deg); }
+    .verb-rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65cqw; }
+    .verb { position: relative; padding: 0.72cqw 0.6cqw 0.55cqw; border-top: 0.16cqw solid #40536a; color: var(--paper-muted); font: 700 0.84cqw/1 var(--mono); letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+    .verb::after { position: absolute; top: -0.35cqw; right: -0.6cqw; width: 0.55cqw; height: 0.55cqw; border-top: 0.12cqw solid #40536a; border-right: 0.12cqw solid #40536a; content: ""; transform: rotate(45deg); }
+    .verb:last-child::after { display: none; }
+    .has-js .photo-slip { opacity: 0; transform: translateY(-10cqw) rotate(-4deg); }
+    .has-js .plate-stage.is-playing .photo-slip { animation: photo-capture 760ms cubic-bezier(0.2, 0.72, 0.2, 1) 650ms forwards; }
+    .has-js .data-lane { transform: scaleX(0); transform-origin: left; }
+    .has-js .plate-stage.is-playing .data-lane { animation: lane-pass 1600ms cubic-bezier(0.2, 0.72, 0.2, 1) 1500ms forwards; }
+    .has-js .ocr-sheet span:nth-child(2) { clip-path: inset(0 100% 0 0); }
+    .has-js .plate-stage.is-playing .ocr-sheet span:nth-child(2) { animation: read-line 850ms ease 2450ms forwards; }
+    @keyframes photo-capture { to { opacity: 1; transform: rotate(-4deg); } }
+    @keyframes lane-pass { to { transform: scaleX(1); } }
+    @keyframes read-line { to { clip-path: inset(0); } }
+    @media (prefers-reduced-motion: reduce) { .has-js .ocr-sheet span:nth-child(2) { clip-path: inset(0); } }
+  </style>
 </head>
-<body>
-<div class="stage" id="stage">
-	<div class="logo">Remit<b>IA</b></div>
-	<div class="tagline">Local AI for goods reception</div>
-	<div class="chip">100% local &nbsp;·&nbsp; powered by QVAC by Tether</div>
-	<p class="hint">F11 para pantalla completa → iniciá la grabación (Win+Alt+R) → clic para lanzar la animación</p>
-</div>
-<script>
-	const stage = document.getElementById('stage');
-	document.addEventListener('click', () => {
-		stage.classList.remove('playing');
-		void stage.offsetWidth;
-		stage.classList.add('playing');
-	});
-</script>
+<body class="demo-plate">
+  <main class="plate-stage" id="title-stage" data-animated>
+    <button class="replay" type="button" data-replay aria-controls="title-stage">Replay</button>
+    <div class="plate-content title-layout">
+      <nav class="storybar anim-fade" style="--delay:80ms" aria-label="Delivery note R-1842 journey">
+        <span class="receipt-id"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.3L14 21l-2-1.3L10 21l-2-1.3L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>R-1842</span>
+        <span class="story-track"><span class="story-step">Document</span><span class="story-step active">Interpret</span><span class="story-step">Verify</span><span class="story-step">Act</span></span>
+      </nav>
+
+      <header class="title-head anim-fade" style="--delay:180ms">
+        <div class="brand">Remit<b>IA</b></div>
+        <h1 class="display">Guided receiving with local AI</h1>
+      </header>
+
+      <section class="solution-flow" aria-label="The person photographs the delivery note, QVAC interprets it locally, and receiving becomes guided">
+        <i class="data-lane" aria-hidden="true"></i>
+        <article class="capture anim-fade" style="--delay:350ms">
+          <div>
+            <span class="station-label">Person</span>
+            <div class="camera-frame">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v11H4Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+              <div class="paper-sheet photo-slip"><strong>R-1842</strong><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="local anim-fade" style="--delay:1500ms">
+          <span class="station-label">Warehouse laptop</span>
+          <div class="laptop">
+            <div class="local-top"><b>QVAC</b><svg class="icon anim-pop" style="--delay:3000ms" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10" width="12" height="10" rx="1"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg></div>
+            <div class="ocr-sheet"><span></span><span>SS HOSE 40</span><span></span><span></span></div>
+            <b class="offline">No cloud</b>
+          </div>
+        </article>
+
+        <article class="guided anim-fade" style="--delay:3400ms">
+          <span class="station-label">Receiving</span>
+          <div class="paper-sheet guided-sheet">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7Z"/><path d="m9.5 9 1.3 1.3L14.5 7M10 14h4M10 17h4"/></svg>
+            <h2>Guided</h2>
+            <div class="check-row">SKU verified</div>
+            <div class="check-row anim-fade" style="--delay:4300ms">Difference visible</div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="verb-rail" aria-label="Photograph, interpret, verify, claim">
+        <span class="verb anim-fade" style="--delay:900ms">Photograph</span>
+        <span class="verb anim-fade" style="--delay:2500ms">Interpret</span>
+        <span class="verb anim-fade" style="--delay:3600ms">Verify</span>
+        <span class="verb anim-fade" style="--delay:4700ms">Claim</span>
+      </footer>
+    </div>
+  </main>
+  <script src="demo-shared.js"></script>
 </body>
 </html>
